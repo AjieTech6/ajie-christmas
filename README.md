@@ -2,13 +2,24 @@
 
 把一句祝福做成能隔空旋转、拆礼物和许愿的圣诞树。无需先准备照片，也可以在页面里换成自己的照片。
 
-[直接玩圣诞树](https://ajie-christmas.widespruce128.chatgpt.site/) · [下载 Skill](https://github.com/AjieTech6/ajie-christmas/archive/refs/heads/main.zip) · [豆包工作提示词](ajie-christmas/doubao.txt)
+[原有在线演示（部分网络受限）](https://ajie-christmas.widespruce128.chatgpt.site/) · [下载 Skill](https://github.com/AjieTech6/ajie-christmas/archive/refs/heads/main.zip) · [豆包工作提示词](ajie-christmas/doubao.txt)
 
 ## 极光之夜
 
 制作页和收到的链接使用同一个场景。点击右上角「装扮」选择照片、音乐和雪景，点「分享」确认上传后复制完整链接。接收方打开链接后点右上角音符播放。公开示例为程序绘制的卡片和自编伴奏，上传自己的照片或音频即可替换。
 
 画面参考大卫·戴的 [星夜圣诞](https://github.com/wdaaaa/nocturne-de-noel)。本仓库使用独立编写的 Canvas 场景和交互实现，不包含参考项目源码、模型、第三方录音或临时人像。
+
+## 豆包工作优先发布
+
+[单文件发布副本](ajie-christmas/doubao/index.html) · [发布与手机微信验收](ajie-christmas/references/publishing.md) · [分享后端](ajie-christmas/server/README.md)
+
+```text
+https://github.com/AjieTech6/ajie-christmas
+请使用这个 Skill 生成手势圣诞树，优先用豆包工作自带功能发布，保留照片、音乐和 30 天分享。请返回真实网页链接，说明分享功能是否已验证。
+```
+
+在仓库根目录执行 `python ajie-christmas/scripts/build_doubao.py doubao-release` 得到 index.html 和 share.zip。静态发布只提供网页，上传和读取 30 天礼物还需配套的私有存储接口。发布入口和接口都需要在手机微信里测试。
 
 ## 用豆包工作生成
 

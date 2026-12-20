@@ -10,11 +10,13 @@ async function sweep(bucket,now){
 export async function share(request,env,ctx){
  const {pathname,origin}=new URL(request.url),from=request.headers.get('Origin')
  const local=/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(from)
- if(from&&from!==origin&&!local)return reply(403)
- const cors=local?{'Access-Control-Allow-Origin':from,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Vary':'Origin'}:{}
+ const allowed=String(env.CARD_ORIGINS||'').split(',').map(v=>v.trim()).filter(v=>v.startsWith('https://'))
+ const cross=local||allowed.includes(from)
+ if(from&&from!==origin&&!cross)return reply(403)
+ const cors=cross?{'Access-Control-Allow-Origin':from,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Vary':'Origin'}:{}
  if(request.method==='OPTIONS')return reply(204,null,cors)
  const bucket=env.BUCKET,now=Date.now()
- if(!bucket)return reply(503)
+ if(!bucket)return reply(503,null,cors)
  if(pathname==='/api/cards'&&request.method==='POST'){
   if(!from||request.headers.get('Content-Type')!=='application/octet-stream')return reply(403)
   const n=Number(request.headers.get('Content-Length'))
@@ -39,12 +41,12 @@ export async function share(request,env,ctx){
  const key='v1/'+id
  if(Number(id.slice(0,13))<=now){
   ctx.waitUntil(bucket.delete(key).catch(()=>{}))
-  return reply(410)
+  return reply(410,null,cors)
  }
  const item=await bucket.get(key)
- if(!item)return reply(404)
- if(Number(id.slice(0,13))<=Date.now())return reply(410)
- return reply(200,item.body)
+ if(!item)return reply(404,null,cors)
+ if(Number(id.slice(0,13))<=Date.now())return reply(410,null,cors)
+ return reply(200,item.body,cors)
 }
 export default {fetch(request,env,ctx){
  const path=new URL(request.url).pathname

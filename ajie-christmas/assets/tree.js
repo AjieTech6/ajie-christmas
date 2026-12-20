@@ -1,4 +1,4 @@
-import {setupShare} from './share.js'
+import {setupShare,decodePhoto} from './share.js'
 import {enable} from './hands.js'
 const $=id=>document.getElementById(id),c=$('sky'),g=c.getContext('2d'),pi=Math.PI,{sin,cos}=Math,clamp=(v,l=0,h=1)=>Math.max(l,Math.min(h,v)),smooth=v=>v*v*(3-2*v),mix=(a,b,k)=>a+(b-a)*k
 let seed=23801
@@ -28,6 +28,12 @@ new MutationObserver(()=>{
 }).observe($('sound'),{childList:true})
 let timer
 function say(s){$('msg').textContent=s;$('msg').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('msg').hidden=true,3200)}
+if(typeof $('pop').showModal!=='function'){
+ const dialog=$('pop')
+ dialog.showModal=()=>{dialog.setAttribute('open','');dialog.open=true}
+ dialog.close=()=>{dialog.removeAttribute('open');dialog.open=false;dialog.dispatchEvent(new Event('close'))}
+ dialog.querySelector('form').onsubmit=e=>{e.preventDefault();dialog.returnValue=$('ok').value;dialog.close()}
+}
 function box(title,text,kind=''){
  $('title').textContent=title;$('copy').textContent=text;$('words').hidden=kind!=='wish';$('sharebox').hidden=kind!=='share';$('ok').textContent=kind==='wish'?'点亮星星':'关闭'
  $('pop').returnValue='';$('ok').value=kind;$('pop').showModal()
@@ -376,8 +382,8 @@ $('files').onchange=async e=>{
  readingPhotos=true;$('share').disabled=true
  const result=[]
  for(const file of items)try{
-  const img=await createImageBitmap(file),size=Math.min(img.width,img.height)
-  const thumb=surface(768,768);thumb.getContext('2d').drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,768,768);img.close();result.push(thumb)
+  const img=await decodePhoto(file),size=Math.min(img.width,img.height)
+  const thumb=surface(768,768);thumb.getContext('2d').drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,768,768);img.close?.();result.push(thumb)
  }catch{}
  readingPhotos=false;$('share').disabled=false
  if(result.length){clear();photos=result;say('已放入 '+result.length+' 张照片')}else say('无法读取，请选择 JPG 或 PNG')
@@ -438,9 +444,9 @@ async function playMusic(){
  active=true;sound.textContent='Ⅱ 暂停'
  try{
   if(selected==='4'){
-   ctx??=new AudioContext()
+   if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)()
    await ctx.resume()
-   const buf=await (boxBuffer??=musicBox())
+   const buf=await (boxBuffer||(boxBuffer=musicBox()))
    if(id!==request)return
    voice=ctx.createBufferSource();voice.buffer=buf;voice.loop=true
    voice.connect(ctx.destination);started=ctx.currentTime-offset;voice.start(0,offset)

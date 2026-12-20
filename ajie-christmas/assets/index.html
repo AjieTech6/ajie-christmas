@@ -78,7 +78,7 @@ aside button:before{width:14px;height:14px}
 #msg{top:auto;bottom:10%;max-width:min(430px,90%);font-size:14px}
 @media(max-aspect-ratio:1/1){#msg{bottom:14%}}
 @media(max-width:330px){header h1{font-size:15px}footer #edit{padding:3px 6px}header small{letter-spacing:.12em}}
-</style>
+dialog:not([open]){display:none}dialog[open]{position:fixed;inset:0;z-index:20;margin:auto;height:max-content;max-height:82vh;overflow:auto}#url{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}</style>
 <canvas id="sky" aria-label="拖动旋转圣诞树，点照片放大，点礼物拆开，点星星许愿"></canvas>
 <header><small>✳　 Aurora Noël</small><h1>Merry Christmas</h1><div id="count"></div><p id="greet"></p></header>
 <aside><button id="bloom">散开</button><button id="hand" aria-label="手势互动">手势</button><button id="wish">圣诞星</button><button id="picture">照片</button><button id="giftBtn">礼物</button><button id="share">分享</button></aside>
