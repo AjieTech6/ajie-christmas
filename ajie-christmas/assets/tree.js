@@ -174,7 +174,7 @@ $('files').onchange=async e=>{
 {
 // 本机曲库随私用预览生成。公共模板只含曲目名称和自编八音盒。
 const audio=$('audio'), playlist=$('playlist'), picker=$('tune'), sound=$('sound')
-const tracks=['大卫·戴视频原声 · 13 秒','旧版贺卡原曲','星夜圣诞 · Ikson','平安夜 · 八音盒']
+const tracks=['极光初雪 · Mzz','冬夜来信 · 贺卡版','星夜圣诞 · Ikson','平安夜 · 八音盒']
 const sources=JSON.parse($('library').textContent)
 const imports=new Map()
 function addTrack(title,url){
