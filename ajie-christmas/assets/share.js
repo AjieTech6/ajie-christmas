@@ -5,6 +5,9 @@ const bytes=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c
 const jpeg=c=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error()),'image/jpeg',.83))
 const error=message=>{throw new Error(message)}
 async function pack({pictures,music,track}){
+ const settings=Object.fromEntries(keys.map(k=>[k,$(k).value]))
+ settings.snowSize=$('snowSize').value
+ settings.frames=$('frameToggle').checked
  const media=await Promise.all(pictures.map(jpeg))
  let type=''
  if(music){
@@ -15,7 +18,6 @@ async function pack({pictures,music,track}){
   if(!/^audio\/[a-z0-9.+-]+$/i.test(type)||!song.size)error('请换用 MP3 等浏览器可播放的音频。')
   media.push(song)
  }
- const settings=Object.fromEntries(keys.map(k=>[k,$(k).value]))
  const meta={settings,type,track,sizes:media.map(b=>b.size)}
  const raw=new Blob([JSON.stringify(meta)+'\n',...media])
  if(raw.size+28>MAX)error('照片和音乐合计超过 12 MB，请缩短音乐或减少照片。')
@@ -47,6 +49,8 @@ async function unpack(id,secret){
   c.getContext('2d').drawImage(img,0,0);img.close();pictures.push(c)
  }
  for(const k of keys)$(k).value=String(settings[k]).slice(0,$(k).maxLength>0?$(k).maxLength:10)
+ $('snowSize').value=String(settings.snowSize??14)
+ $('frameToggle').checked=settings.frames!==false
  $('txt').oninput()
  return {pictures,song,track}
 }
@@ -84,6 +88,9 @@ export function setupShare({box,snapshot,restore}){
  $('ok').disabled=true;busy=true
  unpack(params.get('card'),params.get('key')||'').then(data=>{
   restore(data);$('pop').close();$('sound').textContent='♫ 播放音乐'
+  const msg=$('msg')
+  msg.textContent='点一下右上角的音符，听这份圣诞祝福'
+  msg.hidden=false;setTimeout(()=>{if(msg.textContent.startsWith('点一下右上角'))msg.hidden=true},3600)
  }).catch(e=>{
   $('title').textContent='无法打开礼物'
   $('copy').textContent=/[\u4e00-\u9fff]/.test(e.message)?e.message:'链接不完整或网络异常，请重新打开完整链接。'
