@@ -379,13 +379,13 @@ $('reset').onclick=clear
 $('files').onchange=async e=>{
  const items=[...e.target.files].slice(0,12);e.target.value=''
  if(!items.length||readingPhotos)return
- readingPhotos=true;$('share').disabled=true
+ readingPhotos=true;$('saveTree').disabled=$('share').disabled=true
  const result=[]
  for(const file of items)try{
   const img=await decodePhoto(file),size=Math.min(img.width,img.height)
   const thumb=surface(768,768);thumb.getContext('2d').drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,768,768);img.close?.();result.push(thumb)
  }catch{}
- readingPhotos=false;$('share').disabled=false
+ readingPhotos=false;$('saveTree').disabled=$('share').disabled=false
  if(result.length){clear();photos=result;say('已放入 '+result.length+' 张照片')}else say('无法读取，请选择 JPG 或 PNG')
 }
 {

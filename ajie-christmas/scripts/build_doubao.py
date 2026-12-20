@@ -4,6 +4,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit
 from zipfile import ZipFile, ZIP_DEFLATED
+from base64 import b64encode
 import json
 import re
 
@@ -48,11 +49,18 @@ def build(out, api='', public=''):
     html = html.replace(tag, '<script>'+js.replace('</script','<\\/script')+'</script>')
     license_text=(src.parent/'LICENSE').read_text(encoding='utf8')
     html=html.replace('</html>','<!--\n'+license_text.replace('--','—')+'\n--></html>')
+    # Embed a pristine, media-free shell for repeatable browser exports.
+    clean = html.replace('id="library"'+attrs, 'id="library"')
+    tag = '<script id="blueprint" type="text/plain">'
+    if tag not in clean:
+        raise ValueError('缺少成品模板入口')
+    html = html.replace(tag, tag+b64encode(clean.encode('utf8')).decode('ascii'))
     payload=(html.rstrip()+'\n').encode('utf8')
     if len(payload)>48*1024*1024:
         raise ValueError('超过发布副本的 48 MiB 预算')
     out.mkdir(parents=True,exist_ok=False)
     (out/'index.html').write_bytes(payload)
+    (out/'portable.txt').write_bytes((clean.rstrip()+'\n').encode('utf8'))
     with ZipFile(out/'share.zip','x',compression=ZIP_DEFLATED) as z:
         z.writestr('index.html',payload)
     print(f'{out}  index.html + share.zip  ({len(payload)} bytes)')

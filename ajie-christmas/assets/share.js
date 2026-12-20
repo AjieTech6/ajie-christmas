@@ -13,7 +13,7 @@ export async function decodePhoto(blob){
 }
 const jpeg=c=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error()),'image/jpeg',.83))
 const error=message=>{throw new Error(message)}
-async function pack({pictures,music,track}){
+async function collect({pictures,music,track}){
  const settings=Object.fromEntries(keys.map(k=>[k,$(k).value]))
  settings.snowSize=$('snowSize').value
  settings.frames=$('frameToggle').checked
@@ -29,6 +29,10 @@ async function pack({pictures,music,track}){
  }
  const meta={settings,type,track,sizes:media.map(b=>b.size)}
  const raw=new Blob([JSON.stringify(meta)+'\n',...media])
+ return raw
+}
+async function pack(state){
+ const raw=await collect(state)
  if(raw.size+28>MAX)error('照片和音乐合计超过 12 MB，请缩短音乐或减少照片。')
  const iv=crypto.getRandomValues(new Uint8Array(12))
  const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt'])
@@ -56,6 +60,9 @@ async function unpack(id,secret){
  if(data.length>MAX)error('分享内容过大。')
  const key=await crypto.subtle.importKey('raw',bytes(secret),'AES-GCM',false,['decrypt'])
  const raw=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12)))
+ return readGift(raw)
+}
+async function readGift(raw){
  const end=raw.indexOf(10)
  if(end<1||end>4096)throw Error()
  const {settings,type,track,sizes}=JSON.parse(new TextDecoder().decode(raw.slice(0,end)))
@@ -75,14 +82,70 @@ async function unpack(id,secret){
  $('txt').oninput()
  return {pictures,song,track}
 }
+// Rebuild from the clean template, never from a live DOM with platform scripts or old gifts.
+const base64=blob=>new Promise((resolve,reject)=>{
+ const reader=new FileReader()
+ reader.onload=()=>resolve(reader.result.split(',')[1])
+ reader.onerror=()=>reject(Error('文件读取失败'))
+ reader.readAsDataURL(blob)
+})
+async function savePage(state){
+ const raw=await collect(state)
+ if(raw.size>34*1024*1024)error('照片和音乐超过 34 MB，请换短一些的音乐或减少照片。')
+ let source=$('blueprint').textContent.trim()
+ if(!source){
+  const response=await fetch('./portable.txt')
+  if(!response.ok)error('请使用完整版制作页，缺少 portable.txt。')
+  source=await base64(await response.blob())
+ }
+ const template=new TextDecoder().decode(bytes(source))
+ const insert=(id,data,html)=>{
+  const tag='<script id="'+id+'" type="text/plain">'
+  if(!html.includes(tag))error('模板版本不匹配，请下载最新制作页。')
+  return html.replace(tag,()=>tag+data)
+ }
+ const html=insert('present',await base64(raw),insert('blueprint',source,template))
+ const file=new Blob([html],{type:'text/html;charset=utf-8'})
+ if(file.size>48*1024*1024)error('成品过大，请减少照片或缩短音乐。')
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(file);a.download='index.html'
+ document.body.appendChild(a);a.click();a.remove()
+ setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
 export function setupShare({box,snapshot,restore}){
  const create=$('generate'),copy=$('clip'),url=$('url')
  const {api,page}=endpoints()
+ const doubao=/(^|\.)(doubao|feishu)\.link$/i.test(location.hostname)
+ if(doubao)document.documentElement.dataset.doubao='1'
+ const offline=location.protocol==='file:'||doubao
+ const staticOnly=offline&&!$('library').dataset.api&&!$('library').dataset.site
  let busy=false
+ const save=async()=>{
+  if(busy||$('share').disabled)return
+  const state=snapshot()
+  if(state.music&&!state.music.startsWith('blob:')){
+   const warning='请用「添加本机音乐」选择有权分享的音乐，或选择自编八音盒。'
+   if($('pop').open)$('copy').textContent=warning
+   else box('请重新选择音乐',warning)
+   return
+  }
+  busy=true
+  const controls=['saveTree','saveCopy','generate','ok','done'].map($)
+  controls.forEach(b=>b.disabled=true)
+  if(!$('pop').open)box('保存成品','正在打包照片、音乐与祝福…')
+  try{
+   await savePage(state)
+   $('title').textContent='已请求下载 index.html'
+   $('copy').textContent='请在下载中确认文件，打开预览。把这份 HTML 上传到豆包工作，发送「请将附件原样发布成独立网页，返回公开链接」。修改后请重新保存并发布。成品不会自动过期。'
+   $('sharebox').hidden=true
+  }catch(e){$('copy').textContent=/[一-龥]/.test(e.message)?e.message:'保存失败，请在电脑浏览器中重试。'}
+  finally{busy=false;controls.forEach(b=>b.disabled=false)}
+ }
+ $('saveTree').onclick=$('saveCopy').onclick=save
  $('share').onclick=()=>{
-  url.hidden=copy.hidden=true;url.value='';create.hidden=false;copy.textContent='复制链接'
+  url.hidden=copy.hidden=true;url.value='';create.hidden=staticOnly;copy.textContent='复制链接'
   const {pictures,music}=snapshot()
-  box('分享这棵树','将加密上传'+(pictures.length?pictures.length+' 张照片、':'')+(music?'当前音乐、':'')+'祝福和装扮。任何拿到完整链接的人都能查看和转发，30 天后链接失效。请只分享有权使用的内容。心愿和摄像头画面不会上传。','share')
+  box('分享这棵树','保存网页会带上'+(pictures.length?pictures.length+' 张照片、':'')+'当前音乐、祝福和装扮。请将下载的文件交给豆包工作发布。公开后别人可保存素材，链接不会自动过期。'+(staticOnly?'':'另选 30 天链接需已部署分享服务，将加密上传，限 12 MB。'),'share')
  }
  create.onclick=async()=>{
   if(busy)return
@@ -105,10 +168,12 @@ export function setupShare({box,snapshot,restore}){
  }
  $('pop').oncancel=e=>{if(busy)e.preventDefault()}
  const params=new URLSearchParams(location.hash.slice(1))
- if(!params.has('card'))return
+ const embedded=$('present').textContent.trim()
+ if(!params.has('card')&&!embedded)return
  box('正在拆开圣诞礼物','正在读取照片和音乐…')
  $('ok').disabled=true;busy=true
- unpack(params.get('card'),params.get('key')||'').then(data=>{
+ const load=params.has('card')?unpack(params.get('card'),params.get('key')||''):Promise.resolve().then(()=>readGift(bytes(embedded)))
+ load.then(data=>{
   restore(data);$('pop').close();$('sound').textContent='♫ 播放音乐'
   const msg=$('msg')
   msg.textContent='点一下右上角的音符，听这份圣诞祝福'

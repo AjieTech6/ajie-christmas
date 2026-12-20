@@ -11,7 +11,7 @@ const data=resolve(process.env.CARD_DIR||'.private-cards')
 if(!process.env.CARD_DIR&&!origin.startsWith('http://127.0.0.1:'))throw Error('Set CARD_DIR to a persistent private volume')
 if(data===resolve(base)||data.startsWith(resolve(base)+'/')||data.startsWith(resolve(base)+'\\'))throw Error('Use a private directory')
 await mkdir(data,{recursive:true,mode:0o700})
-const files=new Set(['index.html','hands.js','share.js','detect.js','tree.js'])
+const files=new Set(['index.html','portable.txt','hands.js','share.js','detect.js','tree.js'])
 const file=key=>{
  if(!/^v1\/[A-Za-z0-9+=_-]+$/.test(key))throw Error('Bad key')
  return join(data,key.slice(3))
@@ -53,7 +53,7 @@ export const server=createServer(async(req,res)=>{
   const asset=path==='/'?'index.html':path.slice(1)
   if(!files.has(asset)||!['GET','HEAD'].includes(req.method))return end(404)
   const content=await readFile(join(base,asset))
-  res.writeHead(200,{'Content-Type':(asset.endsWith('.js')?'text/javascript':'text/html')+'; charset=utf-8','Cache-Control':'no-cache','Referrer-Policy':'no-referrer'})
+  res.writeHead(200,{'Content-Type':(asset==='portable.txt'?'text/plain':asset.endsWith('.js')?'text/javascript':'text/html')+'; charset=utf-8','Cache-Control':'no-cache','Referrer-Policy':'no-referrer'})
   res.end(content)
  }catch{end(500)}
 })

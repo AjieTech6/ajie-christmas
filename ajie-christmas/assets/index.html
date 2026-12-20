@@ -78,7 +78,10 @@ aside button:before{width:14px;height:14px}
 #msg{top:auto;bottom:10%;max-width:min(430px,90%);font-size:14px}
 @media(max-aspect-ratio:1/1){#msg{bottom:14%}}
 @media(max-width:330px){header h1{font-size:15px}footer #edit{padding:3px 6px}header small{letter-spacing:.12em}}
-dialog:not([open]){display:none}dialog[open]{position:fixed;inset:0;z-index:20;margin:auto;height:max-content;max-height:82vh;overflow:auto}#url{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}</style>
+dialog:not([open]){display:none}dialog[open]{position:fixed;inset:0;z-index:20;margin:auto;height:max-content;max-height:82vh;overflow:auto}#url{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}#saveTree,#saveCopy{display:block;width:100%;margin:12px 0 6px;background:linear-gradient(110deg,#ffdf99,#ffbf79);color:#15223a;font-weight:700}
+#guide{font-size:13px;line-height:1.6}
+@media(max-aspect-ratio:1/1){html[data-doubao] aside{bottom:calc(48px + env(safe-area-inset-bottom))}}
+</style>
 <canvas id="sky" aria-label="拖动旋转圣诞树，点照片放大，点礼物拆开，点星星许愿"></canvas>
 <header><small>✳　 Aurora Noël</small><h1>Merry Christmas</h1><div id="count"></div><p id="greet"></p></header>
 <aside><button id="bloom">散开</button><button id="hand" aria-label="手势互动">手势</button><button id="wish">圣诞星</button><button id="picture">照片</button><button id="giftBtn">礼物</button><button id="share">分享</button></aside>
@@ -96,8 +99,10 @@ dialog:not([open]){display:none}dialog[open]{position:fixed;inset:0;z-index:20;m
 <label style="--accent:#d1a3ff">背景音乐<select id="playlist"></select></label>
 <button id="uploadMusic">添加本机音乐</button><input id="tune" hidden type="file" accept="audio/*">
 <script type="application/json" id="library">[]</script>
-<button id="tips">玩法说明</button><div id="guide">最多 12 张照片。确认分享后才上传照片与当前音乐，合计限 12 MB。</div></section>
-<dialog id="pop"><form method="dialog"><b id="title"></b><p id="copy"></p><input id="words" maxlength="54" hidden><div id="sharebox" hidden><button type="button" class="gold" id="generate">生成 30 天分享链接</button><textarea hidden readonly id="url" rows="3"></textarea><button type="button" id="clip">复制链接</button></div><button class="gold" id="ok">知道了</button></form></dialog>
+<button id="tips">玩法说明</button><button id="saveTree">保存成品 · 下载网页</button>
+<div id="guide">最多 12 张照片。保存仅下载到本机。把文件交给豆包工作发布后，持链接的人能查看和保存照片、当前音乐与祝福。公开成品不会自动过期。</div></section>
+<dialog id="pop"><form method="dialog"><b id="title"></b><p id="copy"></p><input id="words" maxlength="54" hidden><div id="sharebox" hidden><button type="button" id="saveCopy">保存成品 · 下载网页</button><button type="button" class="gold" id="generate">生成 30 天分享链接</button><textarea hidden readonly id="url" rows="3"></textarea><button type="button" id="clip">复制链接</button></div><button class="gold" id="ok">知道了</button></form></dialog>
 <div id="msg" hidden role="status"></div><audio id="audio" loop></audio>
+<script id="blueprint" type="text/plain"></script><script id="present" type="text/plain"></script>
 <script type="module" src="./tree.js"></script></html>
 
