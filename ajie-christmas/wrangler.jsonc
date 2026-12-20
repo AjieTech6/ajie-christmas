@@ -1,7 +1,0 @@
-{
- "name":"ajie-christmas",
- "main":"server/worker.mjs",
- "compatibility_date":"2025-06-01",
- "assets":{"directory":"./assets","binding":"ASSETS","run_worker_first":["/api/*"]},
- "r2_buckets":[{"binding":"BUCKET","bucket_name":"ajie-christmas-private"}]
-}

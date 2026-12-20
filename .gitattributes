@@ -1,0 +1,4 @@
+* text=auto eol=lf
+ajie-christmas/server/_worker.js -text
+ajie-christmas/server/_headers -text
+ajie-christmas/server/_routes.json -text

@@ -53,9 +53,14 @@ async function timedFetch(url,options={}){
 }
 async function unpack(id,secret){
  if(!/^\d{13}-[a-f0-9-]{36}$/.test(id)||!/^[-_\w]{43}$/.test(secret))error('分享链接不完整，请重新复制。')
- const r=await timedFetch(endpoints().api+'/api/cards/'+id,{cache:'no-store'})
+ let r
+ for(const delay of [0,1200,2800,5200]){
+  if(delay)await new Promise(resolve=>setTimeout(resolve,delay))
+  r=await timedFetch(endpoints().api+'/api/cards/'+id,{cache:'no-store'})
+  if(r.status!==404)break
+ }
  if(r.status===410)error('这份圣诞礼物的 30 天有效期已结束。')
- if(!r.ok)error('分享不存在或暂时无法访问。')
+ if(!r.ok)error('礼物暂时读不到。刚生成的链接请等一分钟再打开。')
  const data=new Uint8Array(await r.arrayBuffer())
  if(data.length>MAX)error('分享内容过大。')
  const key=await crypto.subtle.importKey('raw',bytes(secret),'AES-GCM',false,['decrypt'])
@@ -118,7 +123,7 @@ export function setupShare({box,snapshot,restore}){
  const doubao=/(^|\.)(doubao|feishu)\.link$/i.test(location.hostname)
  if(doubao)document.documentElement.dataset.doubao='1'
  const offline=location.protocol==='file:'||doubao
- const staticOnly=location.protocol==='file:'||(offline&&!$('library').dataset.api&&!$('library').dataset.site)
+ const staticOnly=offline&&!$('library').dataset.site&&!$('library').dataset.page
  let busy=false
  const save=async()=>{
   if(busy||$('share').disabled)return
@@ -153,7 +158,7 @@ export function setupShare({box,snapshot,restore}){
   if(busy)return
   busy=true;create.disabled=$('ok').disabled=true;$('copy').textContent='正在打包圣诞礼物…'
   try{
-   if(!window.crypto?.subtle||location.protocol==='file:')error('请从已发布的 HTTPS 页面打开。')
+   if(!window.crypto?.subtle)error('请从已发布的 HTTPS 页面打开。')
    if(!page.startsWith('https://')&&!/^http:\/\/(localhost|127\.0\.0\.1):/.test(page))error('没有可分享的网页地址。')
    const {body,secret}=await pack(snapshot())
    const response=await timedFetch(api+'/api/cards',{method:'POST',body})
@@ -162,8 +167,8 @@ export function setupShare({box,snapshot,restore}){
    if(response.status!==201)error('分享服务不可用，请确认已部署配套的存储服务。')
    const {id,expires}=await response.json()
    if(!/^\d{13}-[a-f0-9-]{36}$/.test(id)||!Number.isSafeInteger(expires)||Number(id.slice(0,13))!==expires)throw Error()
-   url.value=page+'#card='+id+'&key='+secret
-   $('copy').textContent='持完整链接可查看并保存照片和音乐。30 天有效，截止 '+new Date(expires).toLocaleString('zh-CN')+'。打开后点击「音乐」播放。'
+   url.value=page+'#gift='+id+'.'+secret
+   $('copy').textContent='持完整链接可查看并保存照片和音乐。30 天有效，截止 '+new Date(expires).toLocaleString('zh-CN')+'。请复制完整链接发给朋友，打开后点右上角音符播放。'
    create.hidden=true;copy.hidden=url.hidden=false
    try{await navigator.clipboard.writeText(url.value);copy.textContent='已复制链接'}catch{url.select()}
   }catch(e){create.hidden=false;create.textContent='重新生成链接';$('copy').textContent=e.message?.startsWith('请')||/[\u4e00-\u9fff]/.test(e.message)?e.message:'无法连接分享服务。请确认已部署接口并允许当前网页访问。'}
@@ -171,6 +176,10 @@ export function setupShare({box,snapshot,restore}){
  }
  $('pop').oncancel=e=>{if(busy)e.preventDefault()}
  const params=new URLSearchParams(location.hash.slice(1))
+ if(params.has('gift')){
+  const [card,key]=params.get('gift').split('.')
+  params.set('card',card);params.set('key',key||'')
+ }
  const embedded=$('present').textContent.trim()
  if(!params.has('card')&&!embedded)return
  box('正在拆开圣诞礼物','正在读取照片和音乐…')

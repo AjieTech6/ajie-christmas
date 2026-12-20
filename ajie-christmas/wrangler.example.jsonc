@@ -1,0 +1,6 @@
+{
+  "name": "replace-with-your-pages-project",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2025-06-01",
+  "kv_namespaces": [{"binding": "GIFTS", "id": "replace-with-your-kv-id"}]
+}

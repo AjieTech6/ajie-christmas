@@ -1,3 +1,11 @@
 private-music/
+private-aurora/
 private-preview/
 *.mp3
+dist/
+node_modules/
+.wrangler/
+wrangler.jsonc
+.env*
+.dev.vars*
+__pycache__/

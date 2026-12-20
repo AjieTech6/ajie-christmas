@@ -1,4 +1,4 @@
 interface:
   display_name: "阿杰圣诞 Skill"
-  short_description: "制作经典绿树、极光星空、隔空手势与照片互动的圣诞贺卡网页"
-  default_prompt: "用 $ajie-christmas 做一个可分享的手势圣诞树网页。"
+  short_description: "用四曲手势圣诞树定制照片、音乐和祝福，生成 30 天分享链接"
+  default_prompt: "用 $ajie-christmas 打开已验证的四曲制作页，保留画面和动画，指导我更换照片和音乐并生成 30 天链接。"
