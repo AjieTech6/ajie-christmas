@@ -1,2 +1,38 @@
-# ajie-christmas
-阿杰圣诞 Skill · 极光圣诞树、隔空手势、DIY 拍立得与豆包工作提示词
+# 阿杰圣诞 Skill
+
+把一句祝福做成能隔空旋转、拆礼物和许愿的圣诞树。无需先准备照片，也可以在页面里换成自己的照片。
+
+[直接玩圣诞树](https://ajie-christmas.widespruce128.chatgpt.site/) · [下载 Skill](https://ajie-christmas.widespruce128.chatgpt.site/ajie-christmas.zip) · [豆包工作提示词](ajie-christmas/doubao.txt)
+
+## 用豆包工作生成
+
+复制 [完整提示词](ajie-christmas/doubao.txt) 的内容，粘贴到豆包工作。若当前界面支持读取项目附件，可同时附上解压后的 SKILL.md 与 assets 里的文件，要求它在原模板上修改。生成结果与发布功能取决于当前使用环境。
+
+## 用支持 SKILL.md 的助手
+
+下载并解压，将带有 SKILL.md 的 ajie-christmas 目录放进工具的技能目录。Codex 可放在 ~/.codex/skills/ 下，然后新开会话输入
+
+> 用 $ajie-christmas 做一棵经典绿色圣诞树，祝福语写“愿你的每个冬天都有温暖的回忆”，保留拍立得、手势、礼盒和分享。先给我本机预览。
+
+## 自己运行网页
+
+在仓库根目录使用 Python 3 执行
+
+```sh
+python ajie-christmas/scripts/create.py christmas-site
+cd christmas-site
+python -m http.server 8080 --bind 127.0.0.1
+```
+
+打开 http://127.0.0.1:8080/ 。需要发给朋友时，将生成目录部署到支持 HTTPS 的静态站点。可以直接使用上方在线体验入口。
+
+## 玩法与隐私
+
+- 张掌散开、握拳聚拢、移动旋转、捏合抓照片，单独竖起食指约一秒许愿。点击或触摸也能操作。
+- 录屏时点收起隐藏预览，点停止手势释放摄像头。设备和浏览器需支持摄像头及 Worker。首次开启从 jsDelivr 和 Google 加载 MediaPipe 运行库与模型，网络受限时可用点击或拖动。
+- 分享链接包含祝福、礼盒文字、灯色和雪量。持有链接的人能看到这些内容。自选照片、音乐、私人心愿和摄像头帧不上传，也不写入数据库。
+- 当前模板使用 Canvas 绘制空间投影、程序化示例卡片和 Web Audio 合成音乐。
+
+## 协议
+
+阿杰原创技能说明和模板以 [MIT](LICENSE) 发布。使用或分发时请保留版权与许可声明。外部依赖与模型遵循各自许可，详见 [MediaPipe](https://github.com/google-ai-edge/mediapipe) 和 [Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker)。
