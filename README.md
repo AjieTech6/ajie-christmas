@@ -2,7 +2,7 @@
 
 把一句祝福做成能隔空旋转、拆礼物和许愿的圣诞树。无需先准备照片，也可以在页面里换成自己的照片。
 
-[直接玩圣诞树](https://ajie-christmas.widespruce128.chatgpt.site/) · [下载 Skill](https://ajie-christmas.widespruce128.chatgpt.site/ajie-christmas.zip) · [豆包工作提示词](ajie-christmas/doubao.txt)
+[直接玩圣诞树](https://ajie-christmas.widespruce128.chatgpt.site/) · [下载 Skill](https://github.com/AjieTech6/ajie-christmas/archive/refs/heads/main.zip) · [豆包工作提示词](ajie-christmas/doubao.txt)
 
 ## 用豆包工作生成
 
@@ -32,6 +32,12 @@ python -m http.server 8080 --bind 127.0.0.1
 - 录屏时点收起隐藏预览，点停止手势释放摄像头。设备和浏览器需支持摄像头及 Worker。首次开启从 jsDelivr 和 Google 加载 MediaPipe 运行库与模型，网络受限时可用点击或拖动。
 - 分享链接包含祝福、礼盒文字、灯色和雪量。持有链接的人能看到这些内容。自选照片、音乐、私人心愿和摄像头帧不上传，也不写入数据库。
 - 当前模板使用 Canvas 绘制空间投影、程序化示例卡片和 Web Audio 合成音乐。
+
+## 背景音乐
+
+点击「音乐」试听自编的《平安夜》八音盒版。在「装扮 → 背景音乐」里，选择 01 大卫·戴视频原声、02 旧版贺卡原曲、03 星夜圣诞 · Ikson 或 04 平安夜 · 八音盒时，可从本机载入对应录音。也可以添加其他音乐。切歌自动暂停上一首，当前曲目循环播放。
+
+公开仓库不含上述四份第三方录音。要反复生成私用预览，可将有权使用的四份文件依次放在 `ajie-christmas/private-music/01.mp3` 至 `04.mp3`，运行 `python ajie-christmas/scripts/create.py private-preview --local-music`。此模式默认选中 01。对外发布请用上面的普通命令另行生成干净目录。
 
 ## 协议
 

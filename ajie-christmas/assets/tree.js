@@ -171,20 +171,96 @@ $('files').onchange=async e=>{
  }catch{}
  if(result.length){clear();photos=result;say('已放入 '+result.length+' 张照片')}else say('无法读取，请选择 JPG 或 PNG')
 }
-const audio=$('audio');let ctx,loop,i=0
-function mute(){clearInterval(loop);loop=null;audio.pause();ctx?.suspend();$('sound').textContent='♫ 音乐'}
-$('tune').onchange=e=>{let f=e.target.files[0];if(!f)return;mute();if(audio.src)URL.revokeObjectURL(audio.src);audio.src=URL.createObjectURL(f);$('sound').click()}
-$('sound').onclick=async()=>{
- if(loop||!audio.paused){mute();return}
- try{
- if(audio.src)await audio.play()
- else{
- ctx??=new AudioContext();await ctx.resume()
- const play=()=>{let v=ctx.createGain(),o=ctx.createOscillator(),t=ctx.currentTime;o.frequency.value=330*2**([0,7,12,16,14,7,4,7,2,9,14,19,16,12,7,4][i++%16]/12);o.connect(v).connect(ctx.destination);v.gain.setValueAtTime(.001,t);v.gain.exponentialRampToValueAtTime(.07,t+.04);v.gain.exponentialRampToValueAtTime(.0001,t+1.9);o.start();o.stop(t+2)}
- play();loop=setInterval(play,440)
+{
+// 本机曲库随私用预览生成。公共模板只含曲目名称和自编八音盒。
+const audio=$('audio'), playlist=$('playlist'), picker=$('tune'), sound=$('sound')
+const tracks=['大卫·戴视频原声 · 13 秒','旧版贺卡原曲','星夜圣诞 · Ikson','平安夜 · 八音盒']
+const sources=JSON.parse($('library').textContent)
+const imports=new Map()
+function addTrack(title,url){
+ const key=String(playlist.options.length)
+ playlist.add(new Option(title,key))
+ if(url)imports.set(key,url)
+}
+tracks.forEach((title,i)=>addTrack('0'+(i+1)+'  '+title+(sources[i]?'':' · 选文件'),sources[i]))
+addTrack('平安夜 · 自编八音盒')
+playlist.value=imports.has('0')?'0':'4'
+let selected=playlist.value,ctx,voice,active=false,request=0,offset=0,started=0,pending
+function resting(){active=false;sound.textContent='♫ 音乐'}
+function stopMusic(){
+ request++
+ audio.pause()
+ if(voice){offset=(ctx.currentTime-started)%voice.buffer.duration;voice.stop();voice.disconnect();voice=null}
+ resting()
+}
+// 以三拍子分解和弦伴奏，离线渲染一轮，循环时不占用动画计时器。
+async function musicBox(){
+ const beat=60/78, rate=32000
+ const box=new OfflineAudioContext(1,Math.round(72*beat*rate),rate)
+ function chime(note,t,gain){
+  for(const [ratio,level,decay] of [[1,1,2.6],[2,.26,1.1],[3.01,.09,.55]]){
+   const o=box.createOscillator(),v=box.createGain()
+   o.frequency.value=440*2**((note-69)/12)*ratio
+   v.gain.setValueAtTime(0,t)
+   v.gain.linearRampToValueAtTime(gain*level,t+.012)
+   v.gain.exponentialRampToValueAtTime(.00001,t+decay)
+   o.connect(v).connect(box.destination);o.start(t);o.stop(t+decay)
+  }
  }
- $('sound').textContent='Ⅱ 暂停'
- }catch{say('音乐暂时无法播放，请换一首试试')}
+ const melody=[
+ [79,1.5],[81,.5],[79,1],[76,3],[79,1.5],[81,.5],[79,1],[76,3],
+ [86,2],[86,1],[83,3],[84,2],[84,1],[79,3],
+ ...Array(2).fill([[81,2],[81,1],[84,1.5],[83,.5],[81,1],[79,1.5],[81,.5],[79,1],[76,3]]).flat(),
+ [86,2],[86,1],[89,1.5],[86,.5],[83,1],[84,3],[88,3],
+ [84,1.5],[79,.5],[76,1],[79,1.5],[77,.5],[74,1],[72,6]]
+ let at=0
+ for(const [n,d] of melody){chime(n,at*beat,.12);at+=d}
+ const chords={C:[48,55,64],F:[53,60,69],G:[43,55,65]}
+ ;[...'CCCCGGCCFFCCFFCCGGCCCGCC'].forEach((k,b)=>{
+  chords[k].forEach((n,j)=>{if(b<23)chime(n,(3*b+j)*beat,.042)})
+ })
+ return box.startRendering()
+}
+let boxBuffer
+async function playMusic(){
+ const id=++request
+ active=true;sound.textContent='Ⅱ 暂停'
+ try{
+  if(selected==='4'){
+   ctx??=new AudioContext()
+   await ctx.resume()
+   const buf=await (boxBuffer??=musicBox())
+   if(id!==request)return
+   voice=ctx.createBufferSource();voice.buffer=buf;voice.loop=true
+   voice.connect(ctx.destination);started=ctx.currentTime-offset;voice.start(0,offset)
+  }else{
+   const url=imports.get(selected)
+   if(audio.getAttribute('src')!==url)audio.src=url
+   await audio.play()
+  }
+ }catch{if(id===request){stopMusic();say('音乐暂时无法播放，请换一首试试')}}
+}
+function choose(key){
+ stopMusic();offset=0;audio.removeAttribute('src');audio.load()
+ selected=playlist.value=key
+ playMusic()
+}
+sound.onclick=()=>active?stopMusic():playMusic()
+playlist.onchange=()=>{
+ const key=playlist.value
+ if(key==='4'||imports.has(key))return choose(key)
+ playlist.value=selected;pending=key;picker.click()
+}
+$('uploadMusic').onclick=()=>{pending=null;picker.click()}
+picker.onchange=()=>{
+ const f=picker.files[0];if(!f)return
+ const key=pending??String(playlist.options.length)
+ if(pending==null)addTrack(f.name)
+ else playlist.options[Number(key)].textContent='0'+(Number(key)+1)+'  '+tracks[Number(key)]
+ imports.set(key,URL.createObjectURL(f));picker.value='';pending=null;choose(key)
+}
+
+
 }
 function gesture(p){
  const ring=$('ring');ring.hidden=!p
