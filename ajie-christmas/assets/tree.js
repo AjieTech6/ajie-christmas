@@ -1,3 +1,4 @@
+import {setupShare} from './share.js'
 import {enable} from './hands.js'
 const $=id=>document.getElementById(id),c=$('sky'),g=c.getContext('2d'),pi=Math.PI,{sin,cos}=Math,clamp=(v,l=0,h=1)=>Math.max(l,Math.min(h,v)),smooth=v=>v*v*(3-2*v),mix=(a,b,k)=>a+(b-a)*k
 let seed=23801
@@ -18,11 +19,6 @@ $('pop').onclose=()=>{if($('pop').returnValue==='wish'&&$('words').value.trim())
 $('wish').onclick=()=>box('星光许愿','写下此刻的心愿，只在本页点亮。','wish')
 $('help').onclick=()=>box('用手点亮圣诞树','拖动旋转，点拍立得放大，点礼盒收祝福。\n开启手势后，张掌散开，移动手掌控制星云，握拳收回。捏合抓照片或礼物，松手放回。竖起食指约一秒许愿。收起预览仍可识别。\n手势需联网加载模型，画面在浏览器处理。')
 $('edit').onclick=()=>$('panel').hidden=false;$('done').onclick=()=>$('panel').hidden=true
-$('share').onclick=()=>{
- const u=new URL(location.href);u.search='';u.hash=new URLSearchParams(['txt','gift','snow','bulb'].map(k=>[k,$(k).value])).toString()
- $('url').value=u.href;$('clip').textContent='复制链接'
- box('分享这棵树',/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'当前为本机预览，部署到 HTTPS 后再分享。':'拿到链接的人可以看到祝福语、礼盒文字、灯色和雪量。照片、心愿和自选音乐留在本页。','share')
-}
 $('clip').onclick=async()=>{try{await navigator.clipboard.writeText($('url').value);$('clip').textContent='已复制'}catch{$('url').select();$('clip').textContent='请长按复制'}}
 function surface(w,h){let a=document.createElement('canvas');a.width=w;a.height=h;return a}
 function glow(ctx,x,y,r,color){let p=ctx.createRadialGradient(x,y,0,x,y,r);p.addColorStop(0,color);p.addColorStop(1,color.slice(0,7)+'00');ctx.fillStyle=p;ctx.fillRect(x-r,y-r,2*r,2*r)}
@@ -260,6 +256,27 @@ picker.onchange=()=>{
  imports.set(key,URL.createObjectURL(f));picker.value='';pending=null;choose(key)
 }
 
+
+setupShare({
+ box,
+ snapshot:()=>({pictures:photos===samples?[]:photos,music:imports.get(selected),track:selected}),
+ restore({pictures,song,track}){
+  clear()
+  if(pictures.length)photos=pictures
+  stopMusic();offset=0
+  selected='4'
+  if(song){
+   const url=URL.createObjectURL(song)
+   if(typeof track==='string'&&/^[0-3]$/.test(track)){
+    selected=track;imports.set(track,url)
+    playlist.options[Number(track)].textContent='0'+(Number(track)+1)+'  '+tracks[Number(track)]
+   }else{
+    selected=String(playlist.options.length);addTrack('朋友分享的音乐',url)
+   }
+  }
+  playlist.value=selected
+ }
+})
 
 }
 function gesture(p){

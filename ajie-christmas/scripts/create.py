@@ -8,7 +8,13 @@ def main():
     parser = argparse.ArgumentParser(description="生成阿杰圣诞树网页")
     parser.add_argument("directory", type=Path, help="新目录名称")
     parser.add_argument("--local-music", action="store_true", help="仅在私用预览中带上本机的四首录音")
+    parser.add_argument("--share-site", help="仅供本机预览使用的已部署 HTTPS 分享站点")
     args = parser.parse_args()
+    if args.share_site:
+        from urllib.parse import urlsplit
+        origin = urlsplit(args.share_site)
+        if origin.scheme != "https" or origin.netloc != origin.hostname or origin.path not in ("", "/") or origin.query or origin.fragment:
+            parser.error("请输入 HTTPS 站点根地址。")
     root = Path(__file__).resolve().parents[1]
     dest = args.directory.resolve()
     if dest.exists():
@@ -28,6 +34,12 @@ def main():
         html = entry.read_text(encoding="utf-8")
         entry.write_text(html.replace('id="library">[]', 'id="library">' + urls), encoding="utf-8")
         print("私用预览含本机录音，请勿直接发布此目录。")
+    if args.share_site:
+        from html import escape
+        entry = dest / "index.html"
+        site = escape(args.share_site.rstrip("/"), quote=True)
+        html = entry.read_text(encoding="utf-8").replace('id="library"', f'id="library" data-site="{site}"')
+        entry.write_text(html, encoding="utf-8")
     shutil.copy2(root / "LICENSE", dest / "LICENSE")
     print(dest / "index.html")
 
