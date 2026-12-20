@@ -118,7 +118,7 @@ export function setupShare({box,snapshot,restore}){
  const doubao=/(^|\.)(doubao|feishu)\.link$/i.test(location.hostname)
  if(doubao)document.documentElement.dataset.doubao='1'
  const offline=location.protocol==='file:'||doubao
- const staticOnly=offline&&!$('library').dataset.api&&!$('library').dataset.site
+ const staticOnly=location.protocol==='file:'||(offline&&!$('library').dataset.api&&!$('library').dataset.site)
  let busy=false
  const save=async()=>{
   if(busy||$('share').disabled)return
@@ -143,9 +143,11 @@ export function setupShare({box,snapshot,restore}){
  }
  $('saveTree').onclick=$('saveCopy').onclick=save
  $('share').onclick=()=>{
-  url.hidden=copy.hidden=true;url.value='';create.hidden=staticOnly;copy.textContent='复制链接'
-  const {pictures,music}=snapshot()
-  box('分享这棵树','保存网页会带上'+(pictures.length?pictures.length+' 张照片、':'')+'当前音乐、祝福和装扮。请将下载的文件交给豆包工作发布。公开后别人可保存素材，链接不会自动过期。'+(staticOnly?'':'另选 30 天链接需已部署分享服务，将加密上传，限 12 MB。'),'share')
+  url.hidden=copy.hidden=true;url.value='';create.hidden=true;copy.textContent='复制链接'
+  $('saveCopy').hidden=!staticOnly
+  if(staticOnly){box('分享这棵树','保存到本机后可交给豆包发布。静态成品不会自动过期。','share');return}
+  box('分享这棵树','正在加密照片、音乐与祝福…','share')
+  create.click()
  }
  create.onclick=async()=>{
   if(busy)return
@@ -161,9 +163,10 @@ export function setupShare({box,snapshot,restore}){
    const {id,expires}=await response.json()
    if(!/^\d{13}-[a-f0-9-]{36}$/.test(id)||!Number.isSafeInteger(expires)||Number(id.slice(0,13))!==expires)throw Error()
    url.value=page+'#card='+id+'&key='+secret
-   $('copy').textContent='把完整链接发给朋友。有效期至 '+new Date(expires).toLocaleString('zh-CN')+'。打开后点击「音乐」播放。'
+   $('copy').textContent='持完整链接可查看并保存照片和音乐。30 天有效，截止 '+new Date(expires).toLocaleString('zh-CN')+'。打开后点击「音乐」播放。'
    create.hidden=true;copy.hidden=url.hidden=false
-  }catch(e){$('copy').textContent=e.message?.startsWith('请')||/[\u4e00-\u9fff]/.test(e.message)?e.message:'无法连接分享服务。请确认已部署接口并允许当前网页访问。'}
+   try{await navigator.clipboard.writeText(url.value);copy.textContent='已复制链接'}catch{url.select()}
+  }catch(e){create.hidden=false;create.textContent='重新生成链接';$('copy').textContent=e.message?.startsWith('请')||/[\u4e00-\u9fff]/.test(e.message)?e.message:'无法连接分享服务。请确认已部署接口并允许当前网页访问。'}
   finally{busy=false;create.disabled=$('ok').disabled=false}
  }
  $('pop').oncancel=e=>{if(busy)e.preventDefault()}

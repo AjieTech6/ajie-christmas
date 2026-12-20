@@ -78,14 +78,18 @@ aside button:before{width:14px;height:14px}
 #msg{top:auto;bottom:10%;max-width:min(430px,90%);font-size:14px}
 @media(max-aspect-ratio:1/1){#msg{bottom:14%}}
 @media(max-width:330px){header h1{font-size:15px}footer #edit{padding:3px 6px}header small{letter-spacing:.12em}}
-dialog:not([open]){display:none}dialog[open]{position:fixed;inset:0;z-index:20;margin:auto;height:max-content;max-height:82vh;overflow:auto}#url{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}#saveTree,#saveCopy{display:block;width:100%;margin:12px 0 6px;background:linear-gradient(110deg,#ffdf99,#ffbf79);color:#15223a;font-weight:700}
+dialog:not([open]){display:none}dialog[open]{position:fixed;inset:0;z-index:20;margin:auto;height:max-content;max-height:82vh;overflow:auto}#url{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}#saveTree,#saveCopy{width:100%;margin:12px 0 6px;background:linear-gradient(110deg,#ffdf99,#ffbf79);color:#15223a;font-weight:700}
 #guide{font-size:13px;line-height:1.6}
 @media(max-aspect-ratio:1/1){html[data-doubao] aside{bottom:calc(48px + env(safe-area-inset-bottom))}}
+#musicQuick{padding:5px;background:none;border:none}
+@media(min-aspect-ratio:1001/1000){header{top:7.2%;left:4.47%}header p{letter-spacing:.09em}aside{right:1.65%;border-radius:22px;background:#040c1d63}aside button{height:clamp(40px,7.38vh,81px);width:clamp(55px,5.45vw,90px)}#edit{height:clamp(40px,6vh,59px);padding-inline:1.35vw}}
+@media(max-aspect-ratio:1/1){#musicQuick{display:none}header p{letter-spacing:.12em}}
+#sharebox button[hidden]{display:none!important}
 </style>
 <canvas id="sky" aria-label="拖动旋转圣诞树，点照片放大，点礼物拆开，点星星许愿"></canvas>
 <header><small>✳　 Aurora Noël</small><h1>Merry Christmas</h1><div id="count"></div><p id="greet"></p></header>
-<aside><button id="bloom">散开</button><button id="hand" aria-label="手势互动">手势</button><button id="wish">圣诞星</button><button id="picture">照片</button><button id="giftBtn">礼物</button><button id="share">分享</button></aside>
-<footer><button id="edit">✧ 装扮</button><button id="sound" aria-label="播放音乐" title="播放音乐">♫ 音乐</button><button id="help">ⓘ　玩法说明</button><button id="clean" aria-label="隐藏界面"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.5"><path d="M1 12Q12-3 23 12Q12 27 1 12Z M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/></svg></button></footer>
+<aside><button id="bloom">散开</button><button id="hand" aria-label="手势互动">手势</button><button id="wish">圣诞星</button><button id="picture">照片</button><button id="giftBtn">礼物</button><button id="share" title="加密上传当前照片、音乐和祝福，生成 30 天链接">分享</button></aside>
+<footer><button id="edit">✧ 装扮</button><button id="sound" aria-label="播放音乐" title="播放音乐">♫ 音乐</button><button id="musicQuick" aria-label="更换音乐" title="更换音乐"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg></button><button id="help">ⓘ　玩法说明</button><button id="clean" aria-label="隐藏界面"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.5"><path d="M1 12Q12-3 23 12Q12 27 1 12Z M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/></svg></button></footer>
 <div id="cam" hidden><video id="preview" autoplay muted playsinline></video><span id="pose">准备中</span> <button id="hide">收起</button></div><div id="ring" hidden></div>
 <section id="panel" hidden><button id="done" style="float:right">完成</button><b>装扮圣诞树</b>
 <label style="--accent:#ffda73">祝福语<textarea id="txt" maxlength="80" rows="2"></textarea></label>
@@ -99,8 +103,8 @@ dialog:not([open]){display:none}dialog[open]{position:fixed;inset:0;z-index:20;m
 <label style="--accent:#d1a3ff">背景音乐<select id="playlist"></select></label>
 <button id="uploadMusic">添加本机音乐</button><input id="tune" hidden type="file" accept="audio/*">
 <script type="application/json" id="library">[]</script>
-<button id="tips">玩法说明</button><button id="saveTree">保存成品 · 下载网页</button>
-<div id="guide">最多 12 张照片。保存仅下载到本机。把文件交给豆包工作发布后，持链接的人能查看和保存照片、当前音乐与祝福。公开成品不会自动过期。</div></section>
+<button id="tips">玩法说明</button><button id="saveTree" hidden>保存成品 · 下载网页</button>
+<div id="guide">最多 12 张照片。点「分享」将加密上传照片、当前音乐、祝福和装扮，合计限 12 MB。持链接者可查看和保存，30 天后失效。</div></section>
 <dialog id="pop"><form method="dialog"><b id="title"></b><p id="copy"></p><input id="words" maxlength="54" hidden><div id="sharebox" hidden><button type="button" id="saveCopy">保存成品 · 下载网页</button><button type="button" class="gold" id="generate">生成 30 天分享链接</button><textarea hidden readonly id="url" rows="3"></textarea><button type="button" id="clip">复制链接</button></div><button class="gold" id="ok">知道了</button></form></dialog>
 <div id="msg" hidden role="status"></div><audio id="audio" loop></audio>
 <script id="blueprint" type="text/plain"></script><script id="present" type="text/plain"></script>
@@ -307,7 +311,7 @@ function setupShare({box,snapshot,restore}){
  const doubao=/(^|\.)(doubao|feishu)\.link$/i.test(location.hostname)
  if(doubao)document.documentElement.dataset.doubao='1'
  const offline=location.protocol==='file:'||doubao
- const staticOnly=offline&&!$('library').dataset.api&&!$('library').dataset.site
+ const staticOnly=location.protocol==='file:'||(offline&&!$('library').dataset.api&&!$('library').dataset.site)
  let busy=false
  const save=async()=>{
   if(busy||$('share').disabled)return
@@ -332,9 +336,11 @@ function setupShare({box,snapshot,restore}){
  }
  $('saveTree').onclick=$('saveCopy').onclick=save
  $('share').onclick=()=>{
-  url.hidden=copy.hidden=true;url.value='';create.hidden=staticOnly;copy.textContent='复制链接'
-  const {pictures,music}=snapshot()
-  box('分享这棵树','保存网页会带上'+(pictures.length?pictures.length+' 张照片、':'')+'当前音乐、祝福和装扮。请将下载的文件交给豆包工作发布。公开后别人可保存素材，链接不会自动过期。'+(staticOnly?'':'另选 30 天链接需已部署分享服务，将加密上传，限 12 MB。'),'share')
+  url.hidden=copy.hidden=true;url.value='';create.hidden=true;copy.textContent='复制链接'
+  $('saveCopy').hidden=!staticOnly
+  if(staticOnly){box('分享这棵树','保存到本机后可交给豆包发布。静态成品不会自动过期。','share');return}
+  box('分享这棵树','正在加密照片、音乐与祝福…','share')
+  create.click()
  }
  create.onclick=async()=>{
   if(busy)return
@@ -350,9 +356,10 @@ function setupShare({box,snapshot,restore}){
    const {id,expires}=await response.json()
    if(!/^\d{13}-[a-f0-9-]{36}$/.test(id)||!Number.isSafeInteger(expires)||Number(id.slice(0,13))!==expires)throw Error()
    url.value=page+'#card='+id+'&key='+secret
-   $('copy').textContent='把完整链接发给朋友。有效期至 '+new Date(expires).toLocaleString('zh-CN')+'。打开后点击「音乐」播放。'
+   $('copy').textContent='持完整链接可查看并保存照片和音乐。30 天有效，截止 '+new Date(expires).toLocaleString('zh-CN')+'。打开后点击「音乐」播放。'
    create.hidden=true;copy.hidden=url.hidden=false
-  }catch(e){$('copy').textContent=e.message?.startsWith('请')||/[\u4e00-\u9fff]/.test(e.message)?e.message:'无法连接分享服务。请确认已部署接口并允许当前网页访问。'}
+   try{await navigator.clipboard.writeText(url.value);copy.textContent='已复制链接'}catch{url.select()}
+  }catch(e){create.hidden=false;create.textContent='重新生成链接';$('copy').textContent=e.message?.startsWith('请')||/[\u4e00-\u9fff]/.test(e.message)?e.message:'无法连接分享服务。请确认已部署接口并允许当前网页访问。'}
   finally{busy=false;create.disabled=$('ok').disabled=false}
  }
  $('pop').oncancel=e=>{if(busy)e.preventDefault()}
@@ -382,7 +389,7 @@ const $=id=>document.getElementById(id),c=$('sky'),g=c.getContext('2d'),pi=Math.
 let seed=23801
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 const list=(n,f)=>Array.from({length:n},(_,i)=>f(i)),cfg=new URLSearchParams(location.hash.slice(1))
-for(const [key,initial] of Object.entries({txt:'愿今夜的星光，落在你身旁。',gift:'愿你一直有勇气，也一直有人陪。',bulb:'#ffdb8c',snow:'76'})){
+for(const [key,initial] of Object.entries({txt:'愿今夜的星光，落在你身旁。',gift:'愿你一直有勇气，也一直有人陪。',bulb:'#ffc45f',snow:'76'})){
  const el=$(key);el.value=(cfg.get(key)??initial).slice(0,el.maxLength>0?el.maxLength:10)
 }
 $('txt').oninput=()=>$('greet').textContent=$('txt').value
@@ -428,11 +435,11 @@ let W,H,X,Y,S,bg,portrait,angle=.3,offset=0,targetY=0,phase=0,open=false,last=0,
 function resize(){
  W=innerWidth;H=innerHeight;const d=Math.min(devicePixelRatio,1.65)
  c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';g.setTransform(d,0,0,d,0,0)
- portrait=W<=H;X=W*(portrait?.5:.639);Y=H*(portrait?.486:.492);S=Math.min(H*(portrait?.51:.64),W*(portrait?1.10:.59))
+ portrait=W<=H;X=W*(portrait?.5:.639);Y=H*(portrait?.489:.497);S=Math.min(H*(portrait?.513:.649),W*(portrait?1.10:.59))
  bg=surface(W*d,H*d);const b=bg.getContext('2d');b.scale(d,d)
  const oldSeed=seed;seed=15236
  const sky=b.createLinearGradient(0,0,0,H)
- for(const [v,c] of [[0,'#030717'],[.41,'#091d49'],[.68,'#15295d'],[.73,'#122253'],[1,'#020618']])sky.addColorStop(v,c)
+ for(const [v,c] of [[0,'#030717'],[.41,'#071637'],[.68,'#10245a'],[.73,'#122253'],[1,'#020618']])sky.addColorStop(v,c)
  b.fillStyle=sky;b.fillRect(0,0,W,H)
  b.globalCompositeOperation='lighter'
  for(let i=0;i<1600;i++){
@@ -442,7 +449,7 @@ function resize(){
  }
  // Fine filaments grow upward from two continuous luminous ribbons.
  for(let j=0;j<2;j++){
-  const wave=u=>H*(j?.35+.082*cos(u*14.5-1.7)+.008*sin(24*u):.366+.088*cos(15.7*u-.83)+.006*sin(29*u))
+  const wave=u=>H*(j?.377+.108*cos(u*11.56-.45)+.009*sin(25*u):.379-.10*cos(10.68*u-.03)+.006*sin(33*u))
   for(let i=-15;i<W+15;i++){
    const u=i/W,y=wave(u),r=H*(.15+.15*(.5+.5*sin(23*u+4*j))+.09*rand()),q=b.createLinearGradient(i,y-r,i,y+3)
    q.addColorStop(0,'#033fce00');q.addColorStop(.6,'#075bd725');q.addColorStop(.95,'#009aff56');q.addColorStop(1,'#59cdff08')
@@ -450,7 +457,7 @@ function resize(){
    b.fillStyle=q;b.fillRect(i,y-r,1.45,r+4)
   }
   b.globalAlpha=1
-  for(const [w,a] of [[43,.025],[24,.04],[11,.09],[5,.16],[1.6,.56]]){
+  for(const [w,a] of [[55,.022],[28,.035],[16,.055],[8,.11],[4,.21],[1.6,.33]]){
    b.beginPath();for(let i=-20;i<W+20;i+=2)b.lineTo(i,wave(i/W))
    b.strokeStyle='rgba(0,131,255,'+a+')';b.lineWidth=w*H/720;b.stroke()
   }
@@ -458,27 +465,27 @@ function resize(){
  b.globalCompositeOperation='source-over'
  function poly(c,...p){b.fillStyle=c;b.beginPath();for(let i=0;i<p.length;i+=2)b.lineTo(p[i]*W,p[i+1]*H);b.closePath();b.fill()}
  function peak(x,y,r){
-  const l=x-r,t=x+r,f=.72,k=x+r*.23
+  y=.46+(y-.46)*.91;r*=portrait?.7:.67;const l=x-r,t=x+r,f=.72,k=x+r*.23
   poly('#162f68',l,f,x,y,t,f)
   poly('#0b2049',x,y,k,y+.097,t,f,x+.17*r,f)
-  poly('#3475bd',x,y,x-.395*r,y+(.72-y)*.395,x-.2*r,y+.069,x-.04*r,y+.105,x+.04*r,y+.048,x+.36*r,y+(.72-y)*.36)
+  poly('#3475bd',x,y,x-.53*r,y+(.72-y)*.53,x-.2*r,y+.069,x-.04*r,y+.105,x+.04*r,y+.048,x+.54*r,y+(.72-y)*.54)
  }
  for(const [x,y,r] of [[-.02,.51,.11],[.11,.52,.11],[.24,.525,.13],[.36,.54,.12],[.46,.455,.136],[.56,.52,.14],[.82,.503,.11],[.96,.55,.16],[.067,.555,.093],[.18,.46,.155],[.299,.497,.143],[.363,.566,.09],[.905,.466,.14],[1.02,.53,.09]])peak(x,y,r)
  for(let j=0;j<2;j++)for(let i=0;i<580;i++){
-  const x=rand(),y=.71+rand()*.015,l=.02+rand()**2*.083
+  const x=rand(),y=.71+rand()*.015,l=.032+rand()**2*.087
   for(let k=0;k<4;k++){
-   const w=l*(.04+k*.026)*H/W,py=y-l+k*l*.19
+   const w=l*(.109+k*.05)*H/W,py=y-l+k*l*.19
    poly(j?'#050c24':'#0b1841',x,py,x-w,py+.45*l,x+w,py+.45*l)
   }
  }
  const air=b.createLinearGradient(0,.626*H,0,H)
  air.addColorStop(0,'#10276a00');air.addColorStop(.29,'#162b62');air.addColorStop(.49,'#0c2050');air.addColorStop(1,'#020511')
  b.fillStyle=air;b.fillRect(0,.626*H,W,H)
- b.save();b.translate(X,Y+S*.459);b.scale(1,portrait?.53:.32)
- glow(b,0,0,S*.92,'#ffc1809c');glow(b,0,0,S*.48,'#fff7c5fc');b.restore()
- for(let i=0;i<6500;i++){
+ b.save();b.translate(X,Y+S*.48);b.scale(1,portrait?.71:.46)
+ glow(b,0,0,S*.63,'#ffb5707a');glow(b,0,0,S*.325,'#ffbd83ee');glow(b,0,0,S*.19,'#fff4ccfe');b.restore()
+ for(let i=0;i<5700;i++){
   const x=rand()*W,y=H*(.674+.29*rand()**2)
-  b.globalAlpha=(.1+.76*rand())*Math.max(0,1-Math.abs(x-X)/W*1.47)*Math.min(1,(H-y)/H*8)
+  b.globalAlpha=(.19+.68*rand())*Math.max(.29,1-Math.abs(x-X)/W*.95)*Math.min(1,(H-y)/H*8)
   dot(b,x,y,.18+.84*rand()**4,'#fff2ba')
  }
  b.globalAlpha=1
@@ -493,7 +500,7 @@ const atlas=surface(112*11,112*5)
 const needles=list(55,i=>{
  const img=surface(112,112),p=img.getContext('2d'),shade=Math.floor(i/11)
  p.translate(56,56);p.rotate((i%11-5)*.23)
- const tones=['#04271f','#064637','#086146','#17825b','#52a77c']
+ const tones=['#144137','#0d5444','#20724b','#379561','#78b885']
  function spray(x,y,a,len,width){
   p.save();p.translate(x,y);p.rotate(a)
   p.strokeStyle=tones[shade];p.lineWidth=width;p.beginPath();p.moveTo(0,0);p.lineTo(0,len);p.stroke()
@@ -514,8 +521,8 @@ const needles=list(55,i=>{
 })
 const foliage=list(6100,i=>{
  const h=Math.sqrt(rand()),a=rand()*pi*2,k=rand(),tier=h*11+.13*sin(a*9)+.08*cos(a*17)
- const r=(.014+h*.333)*(.82+.18*rand())*(.93-.075*cos(tier*2*pi))
- return {h,a,r,k,b:rand()*pi*2,v:rand()**.54,light:rand(),size:(.059+.055*k)*(.65+.35*h)}
+ const r=(.014+h*(.291))*(.82+.18*rand())*(.93-.075*cos(tier*2*pi))
+ return {h,a,r,k,b:rand()*pi*2,v:rand()**.54,light:rand(),size:(.054+.049*k)*(.65+.35*h)}
 }).sort((l,r)=>r.h-l.h)
 function flare(x,y,r,color){
  g.save();g.translate(x,y)
@@ -533,7 +540,7 @@ const gems=['#da1235','#ffa825','#fff2ce','#bf1432','#ed9632'].map((color,i)=>{
  dot(p,48,54,43,q);dot(p,33,30,7,'#ffffff');dot(p,70,72,4,'#fffddebf')
  return img
 })
-const presents=['#ce153b','#098172','#b62047','#315b99','#e53945'].map((color,i)=>{
+const presents=['#f8263d','#0b9a5e','#ee3a53','#aa45ba','#ff3945'].map((color,i)=>{
  const img=surface(140,156),p=img.getContext('2d')
  const ribbon=['#ffdda1','#ffd375','#ffdfca','#e5eeee','#fff3cf'][i]
  function face(points,col){
@@ -563,7 +570,7 @@ const presents=['#ce153b','#098172','#b62047','#315b99','#e53945'].map((color,i)
 })
 
 const snowflakes=list(140,()=>[rand(),rand(),rand()])
-const balls=list(68,i=>({h:Math.sqrt((i+1)/70)*.94,a:i*2.4,r:.014+rand()*.012,color:i%9}))
+const balls=list(68,i=>({h:Math.sqrt((i+1)/70)*.94,a:i*2.4,r:.015+rand()*.010,color:i%12<9?i%5:5+i%2}))
 const samples=list(10,i=>{
  const a=surface(220,220),p=a.getContext('2d')
  const sunset=p.createLinearGradient(0,0,0,200)
@@ -625,12 +632,12 @@ function draw(now){
  for(let i=0;i<+$('snow').value;i++){const [x,y,k]=snowflakes[i];const xx=W*x+15*sin(t+k*8),yy=H*((y+t*(k+.4)*.026)%1),rr=(.34+k**3*2.02)*$('snowSize').value/14;g.drawImage(flake,xx-rr*4,yy-rr*4,rr*8,rr*8)}
  g.save();g.translate(X,cy);g.scale(S,S)
  if(f<.99){
-  g.globalAlpha=1-f;g.fillStyle='#053625';g.beginPath();g.moveTo(0,-.49)
-  for(let i=-1;i<=1;i+=.025)g.lineTo(i*.255,.398+.04*cos(i*pi/2))
+  g.globalAlpha=1-f;g.fillStyle='#0a4734';g.beginPath();g.moveTo(0,-.49)
+  for(let i=-1;i<=1;i+=.025)g.lineTo(i*.226,.398+.04*cos(i*pi/2))
   g.fill()
  }
  for(const {h,r,a,k,b,v,light,size} of foliage){
-  const u=a+angle,z=cos(u),x=r*sin(u),y=h*.925-.49+r*z*.16
+  const u=a+angle,z=cos(u),x=r*sin(u),y=h*.925-.49+r*z*.081
   if(f<.01&&z<-.15)continue
   if(f<.95&&z>-.15&&b<2.5){
    const tone=clamp(Math.floor(1.05+light*2.4+.76*z-.9*k+.55*sin(69*h+2*sin(9*u))),0,4)
@@ -640,37 +647,45 @@ function draw(now){
   }
   if(f>.01){
    const q=f+.12*sin(pi*f)*(k-.5),w=b+angle+sin(t*.34+a)*.055
-   const px=mix(x,cos(w)*v*Math.min(W/S*.55,.89),q),py=mix(y,sin(w)*v*.699,q)
+   const px=mix(x,cos(w)*v*Math.min(W/S*.52,.68),q),py=mix(y,sin(w)*v*.699,q)
    g.globalAlpha=f*(.76+.24*sin(t*2+a*7));g.fillStyle=['#e2fcff','#ffc578','#73deff','#ffe2f0'][Math.floor(k*4)]
-   const d=.0019+.005*k**4;g.fillRect(px-d/2,py-d/2,d,d)
-   if(k>.69)g.drawImage(sparks[k>.91?1:0],px-d*1.85,py-d*1.85,d*3.7,d*3.7)
+   const d=.0024+.007*k**4;g.fillRect(px-d/2,py-d/2,d,d)
+   if(k>.57)g.drawImage(sparks[k>.91?1:0],px-d*1.85,py-d*1.85,d*3.7,d*3.7)
   }
  }
  g.globalAlpha=1
  const color=$('bulb').value
+ if(f<.98){
+  g.save();g.globalCompositeOperation='screen'
+  for(let i=0;i<42;i++){
+   const h=.065+.888*i/42, x=sin(i*31+angle)*.19*h
+   g.globalAlpha=.32*(1-f);glow(g,x,.916*h-.486,.044+h*.044,i%2?'#e1be8752':'#76c2fb48')
+  }
+  g.restore()
+ }
  g.save();g.globalCompositeOperation='lighter'
- g.lineWidth=.0023;g.strokeStyle=color+'c0';g.beginPath()
+ g.lineWidth=.0041;g.strokeStyle=color+'be';g.beginPath()
  for(let i=0;i<720;i++){
-  const h=.039+i/771,a=h*46+angle,r=branchRadius(h),z=cos(a),x=r*sin(a),y=h*.925-.49+r*.16*z
+  const h=.039+i/771,a=h*46.5+angle,r=branchRadius(h),z=cos(a),x=r*sin(a),y=h*.925-.49+r*.128*z
   if(z<0){g.moveTo(x,y);continue}
   g.lineTo(x,y)
  }
  g.stroke()
  for(let i=0;i<530;i++){
-  const h=.039+i/568,a=h*46+angle,r=branchRadius(h),z=cos(a)
+  const h=.039+i/568,a=h*46.5+angle,r=branchRadius(h),z=cos(a)
   if(z<0&&f<.35)continue
-  const x=r*sin(a),y=h*.925-.49+r*.16*z+.0021*sin(i*4)
+  const x=r*sin(a),y=h*.925-.49+r*.128*z+.0021*sin(i*4)
   g.globalAlpha=z<0?f*.6:1
   const pulse=.5+.5*sin(i*72+t*2.6)
-  if((h<.23?i%8:i%3)===0)glow(g,x,y,.013+.009*pulse,color+'80')
-  dot(g,x,y,(.0025+.0022*pulse)*Math.min(1,.44+h*2.6),i%3?color:'#fffad9')
-  if(i%12===0)flare(x,y,.009+.019*pulse,'#fffde5dc')
+  if((h<.23?i%8:i%3)===0)glow(g,x,y,.013+.009*pulse,color+'58')
+  dot(g,x,y,(.00265+.00195*pulse)*Math.min(1,.44+h*2.6),i%4?color:'#fffad9')
+  if(i%17===0)flare(x,y,.009+.019*pulse,'#fffde5dc')
  }
  g.restore();g.globalAlpha=1
  for(const o of balls){
-  let a=o.a+angle,z=cos(a),r=branchRadius(o.h)*.928
+  let a=o.a+angle,z=cos(a),r=branchRadius(o.h)*.89
   if(z<0&&f<.22)continue
-  let x=mix(sin(a)*r,sin(a)*o.h*.79,f),y=mix(o.h*.925-.49+r*z*.16,cos(o.a*14+angle)*o.h*.66,f),d=o.r*(1-.27*f)
+  let x=mix(sin(a)*r,sin(a)*o.h*.677,f),y=mix(o.h*.925-.49+r*z*.081,cos(o.a*14+angle)*o.h*.66,f),d=o.r*(1-.27*f)
   if(o.color<5)g.drawImage(gems[o.color],x-d,y-d*1.13,2*d,2.18*d)
   else g.drawImage(charms[o.color-5],x-d*1.35,y-d*1.52,d*2.7,d*3)
  }
@@ -679,9 +694,9 @@ function draw(now){
   for(let i=0;i<1490;i++){
    const a=i*2.4+angle,z=cos(a)
    if(z<0)continue
-   const h=.04+.94*Math.sqrt(i/1490),r=.008+h*.30,x=r*sin(a),y=h*.925-.49+r*z*.16
-   g.globalAlpha=(1-f)*(.58+.42*sin(i*34+t*2))
-   dot(g,x,y,i%5?.0017:.0036,'#fffbe6')
+   const h=.04+.94*Math.sqrt(i/1490),r=.008+h*.275,x=r*sin(a),y=h*.925-.49+r*z*.081
+   g.globalAlpha=(1-f)*(.51+.42*sin(i*34+t*2))
+   dot(g,x,y,i%5?.00145:.0028,i%3?'#ffe8ae':'#fffbe6')
    if(i%5===0)glow(g,x,y,.013,i%3?'#ffe89ec9':'#b7efffb0')
   }
   g.globalAlpha=1;g.globalCompositeOperation='source-over'
@@ -689,20 +704,23 @@ function draw(now){
  const shine=clamp(1-(now-wishAt)/3000)
  glow(g,0,-.51,.155+shine*.35,'#ffb34563')
  g.save();g.globalCompositeOperation='lighter';g.translate(0,-.51)
- for(let j=0;j<9;j++){
-  g.rotate(.69);const l=.085+.15*(.5+.5*sin(j*57+t*.16))
+ for(let j=0;j<5;j++){
+  g.rotate(1.256);const l=.075+.104*(.5+.5*sin(j*57+t*.16))
   const fade=g.createLinearGradient(0,0,0,l);fade.addColorStop(0,'#ffda8c37');fade.addColorStop(1,'#ffcf7000')
-  for(let v=1;v<5;v++){g.globalAlpha=.36;g.fillStyle=fade;g.beginPath();g.moveTo(0,0);g.lineTo(-.006*v,l);g.lineTo(.006*v,l);g.fill()}
+  for(let v=1;v<5;v++){g.globalAlpha=.21;g.fillStyle=fade;g.beginPath();g.moveTo(0,0);g.lineTo(-.006*v,l);g.lineTo(.006*v,l);g.fill()}
  }
  g.restore();g.save();g.globalCompositeOperation='lighter'
  glow(g,0,-.51,.082,'#ffbb4480');g.restore()
- g.fillStyle='#ffef9b';g.beginPath();for(let i=0;i<10;i++){const r=(i%2?.024:.058)*(1+shine*.3);g.lineTo(sin(i*pi/5)*r,-.51-cos(i*pi/5)*r)}g.fill()
+ glow(g,0,-.51,.067,'#fff3a8ad');g.fillStyle='#fff2ac';g.beginPath();for(let i=0;i<10;i++){const r=(i%2?.024:.058)*(1+shine*.3);g.lineTo(sin(i*pi/5)*r,-.51-cos(i*pi/5)*r)}g.fill()
  if(shine>0)for(let i=0;i<80;i++){let a=i*2.4,r=(1-shine)*.9;dot(g,sin(a)*r,cos(a)*r-.51,.005*shine,'#ffdd8d')}
  gifts=[]
- for(let i=0;i<34;i++){
-  const side=i%2?1:-1,j=Math.floor(i/2),a=(1-j/17)*pi*.693
+ g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.31*(1-f)
+ glow(g,0,.47,.183,'#ffb26496');glow(g,0,.47,.096,'#ffe3afe2')
+ g.restore()
+ for(let i=0;i<20;i++){
+  const side=i%2?1:-1,j=Math.floor(i/2),a=(1-(j+.51)/10)*pi*.693
   const u=i*2.4+angle*.65,orbit=.32+.52*(.5+.5*cos(i*47))
-  const x=mix(side*((portrait?.357:.386)+.039*sin(i*14))*sin(a),sin(u)*orbit,f),y=mix(.476+.161*cos(a)+.024*sin(42*i),cos(i*7.83+angle*.3)*.55,f),d=(.046+.051*(1+sin(i*77))/2)*(1-.34*f)
+  const x=mix(side*((portrait?.37:.354)+.039*sin(i*14))*sin(a),sin(u)*orbit,f),y=mix(.475+.136*cos(a)+.018*sin(42*i),cos(i*7.83+angle*.3)*.55,f),d=(.064+.032*(1+sin(i*77))/2)*(1-.34*f)
   g.save();g.translate(x,y);g.scale(1,.19);glow(g,0,0,d*.96,'#100621dd');g.restore()
   const lift=i===unwrapped?sin(pi*clamp((now-unwrappedAt)/1850)):0
   if(lift>0)glow(g,x,y-d,.14*lift,'#fff9a2e6')
@@ -711,9 +729,9 @@ function draw(now){
  }
  g.restore()
  hits=(!$('frameToggle').checked&&f<.12?[]:photos).map((p,i)=>{
-  const u=2*pi*i/photos.length+angle*.58+.32
-  const x=clamp(X+sin(u)*Math.min(S*(.451+f*.16),W*.441),23,W-23)
-  const y=cy+S*((((i*(photos.length===7?3:7)+1)%photos.length+.5)/photos.length-.5)*.72+.065*cos(u))
+  const u=2*pi*i/photos.length+angle*.58+.32+sin(i*19)*.16
+  const x=clamp(X+sin(u)*Math.min(S*(.447+f*.16),W*.49),23,W-23)
+  const y=cy+S*((((i*(photos.length===7?3:7)+1)%photos.length+.5)/photos.length-.5)*.65+.06*cos(u)+.096)
   return [x,y]
  })
  function print(i,x,y,d,spin){
@@ -726,11 +744,11 @@ function draw(now){
  if(focus>=0&&focus!==lastFocus){fly=0;lastFocus=focus}
  fly=clamp(fly+dt*(focus>=0?1/.70:-1/.48))
  if(!fly)lastFocus=-1
- hits.forEach(([x,y],i)=>{if(i!==lastFocus)print(i,x,y,Math.max(22,S*(portrait?.066:.054)),0)})
+ hits.forEach(([x,y],i)=>{if(i!==lastFocus)print(i,x,y,Math.max(21,S*(portrait?.067:.052)*(1+.17*cos(i*17+angle))),0)})
  if(fly&&hits[lastFocus]){
   const [x,y]=hits[lastFocus],k=smooth(fly),d=Math.min(W*.65,H*.43)
   g.fillStyle='rgba(0,5,20,'+k*.4+')';g.fillRect(0,0,W,H)
-  print(lastFocus,mix(x,clamp(held?.x??W/2,d*.59,W-d*.59),k),mix(y,clamp(held?.y??H/2,d*.59,H-d*.76),k),mix(Math.max(22,S*(portrait?.066:.054)),d,k),k)
+  print(lastFocus,mix(x,clamp(held?.x??W/2,d*.59,W-d*.59),k),mix(y,clamp(held?.y??H/2,d*.59,H-d*.76),k),mix(Math.max(21,S*(portrait?.067:.052)*(1+.17*cos(i*17+angle))),d,k),k)
  }
  requestAnimationFrame(draw)
 }
@@ -846,6 +864,7 @@ playlist.onchange=()=>{
  if(key==='4'||imports.has(key))return choose(key)
  playlist.value=selected;pending=key;picker.click()
 }
+$('musicQuick').onclick=()=>$('uploadMusic').click()
 $('uploadMusic').onclick=()=>{pending=null;picker.click()}
 picker.onchange=()=>{
  const f=picker.files[0];if(!f)return
