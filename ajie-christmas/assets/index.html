@@ -96,7 +96,15 @@ footer{gap:2px}footer button{font-size:11px;padding-inline:8px}
 }
 @media(max-aspect-ratio:1/1){aside button{font-size:10px;height:38px}header p{font-size:12px;margin-top:2.6vh}header h1{font-size:4.22vw}}
 </style>
-<canvas id="sky" aria-label="点树身散开或聚拢，拖动旋转圣诞树，点照片放大，点礼物拆开，点星星许愿"></canvas>
+<style>
+#pop.writing form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pop.writing :is(#title,#copy,#words){grid-column:1/-1;margin:0}
+#pop.writing #copy{color:#d6deef;font-size:14px}
+#pop.writing #words{min-width:0;width:100%;padding:12px;margin:5px 0 8px}
+#pop.writing button{padding:10px 3px;margin:0}
+#pop.writing #preSave{background:#ffdb91;color:#231909;font-weight:700}
+#pop.writing #ok{background:#203958;color:#fff5dd;border:1px solid #ffdc9080}
+</style><canvas id="sky" aria-label="点树身散开或聚拢，拖动旋转圣诞树，点照片放大，点礼物拆开，点星星许愿"></canvas>
 <header><small>✳　 Aurora Noël</small><h1>Merry Christmas</h1><div id="count"></div><p id="greet"></p></header>
 <aside><button id="bloom">散开</button><button id="hand" aria-label="手势互动">手势</button><button id="wish">圣诞星</button><button id="picture">照片</button><button id="giftBtn">礼物</button><button id="share" title="加密上传当前照片、音乐和祝福，生成 30 天链接">分享</button></aside>
 <footer><button id="edit">✧ 装扮</button><button id="sound" aria-label="播放音乐" title="播放音乐">♫ 音乐</button><button id="musicQuick" aria-label="更换音乐" title="更换音乐"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg></button><button id="help">ⓘ　玩法说明</button><button id="clean" aria-label="隐藏界面"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.5"><path d="M1 12Q12-3 23 12Q12 27 1 12Z M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/></svg></button></footer>
@@ -115,7 +123,7 @@ footer{gap:2px}footer button{font-size:11px;padding-inline:8px}
 <script type="application/json" id="library">[]</script>
 <button id="tips">玩法说明</button><button id="saveTree" hidden>保存成品 · 下载网页</button>
 <div id="guide">最多 12 张照片。点「分享」将加密上传照片、当前音乐、祝福和装扮，合计限 12 MB。持链接者可查看和保存，30 天后失效。</div></section>
-<dialog id="pop"><form method="dialog"><b id="title"></b><p id="copy"></p><input id="words" maxlength="54" hidden><div id="sharebox" hidden><button type="button" id="saveCopy">保存成品 · 下载网页</button><button type="button" class="gold" id="generate">生成 30 天分享链接</button><textarea hidden readonly id="url" rows="3"></textarea><button type="button" id="clip">复制链接</button></div><button class="gold" id="ok">知道了</button></form></dialog>
+<dialog id="pop"><form method="dialog"><b id="title"></b><p id="copy"></p><input id="starMessage" type="hidden"><input id="words" maxlength="54" autocomplete="off" aria-label="星星里的话" hidden><div id="sharebox" hidden><button type="button" id="saveCopy">保存成品 · 下载网页</button><button type="button" class="gold" id="generate">生成 30 天分享链接</button><textarea hidden readonly id="url" rows="3"></textarea><button type="button" id="clip">复制链接</button></div><button type="button" id="cancelWish" hidden>取消</button> <button type="button" id="clearWish" hidden>清空</button> <button type="button" id="preSave" hidden>预保存</button> <button class="gold" id="ok">知道了</button></form></dialog>
 <div id="msg" hidden role="status"></div><audio id="audio" loop></audio>
 <script id="blueprint" type="text/plain"></script><script id="present" type="text/plain"></script>
 <script type="module" src="./tree.js"></script></html>

@@ -36,11 +36,38 @@ if(typeof $('pop').showModal!=='function'){
 }
 function box(title,text,kind=''){
  $('title').textContent=title;$('copy').textContent=text;$('words').hidden=kind!=='wish';$('sharebox').hidden=kind!=='share';$('ok').textContent=kind==='wish'?'点亮星星':'关闭'
+ $('pop').classList.toggle('writing',kind==='wish')
+ $('preSave').hidden=kind!=='wish'||!isMaker
+ $('cancelWish').hidden=$('clearWish').hidden=kind!=='wish'
  $('pop').returnValue='';$('ok').value=kind;$('pop').showModal()
 }
-$('pop').onclose=()=>{if($('pop').returnValue==='wish'&&$('words').value.trim()){wishAt=performance.now();say('✦ '+$('words').value.trim())}}
-$('wish').onclick=()=>box('星光许愿','写下此刻的心愿，只在本页点亮。','wish')
-$('help').onclick=()=>box('用手点亮圣诞树','点树身散开，再点星云聚拢。拖动旋转，点拍立得放大，点礼盒收祝福。\n开启手势后，张掌散开，移动手掌控制星云，握拳收回。捏合抓照片或礼物，松手放回。竖起食指约一秒许愿。收起预览仍可识别。\n手势需联网加载模型，画面在浏览器处理。')
+const savedStar=$('starMessage'),draftKey='ajie.starMessage.v1'
+const isMaker=!cfg.has('gift')&&!$('present').textContent.trim()
+if(isMaker)try{savedStar.value=(localStorage.getItem(draftKey)||'').slice(0,54)}catch{}
+const starHint=()=>savedStar.value?'修改后再点「预保存」并重新分享。点亮星星只预览，不会覆盖已保存的话。':'点亮星星可以预览。点「预保存」后再分享，朋友点星星就能看到这句话。'
+$('pop').onclose=()=>{
+ if($('pop').returnValue==='wish')lightWish($('words').value.trim()||'愿你平安喜乐')
+}
+$('clearWish').onclick=()=>{$('words').value='';$('words').focus()}
+$('cancelWish').onclick=()=>$('pop').close()
+$('preSave').onclick=()=>{
+ const text=$('words').value.trim()
+ if(!text){$('copy').textContent='先写一句想送给朋友的话，再预保存。';$('words').focus();return}
+ savedStar.value=text
+ let note='已预保存，点「分享」生成新链接。'
+ try{localStorage.setItem(draftKey,text)}catch{note='已存到当前页面，请在关闭前分享。'}
+ $('pop').close();say(note)
+}
+function playStar(){lightWish(savedStar.value.trim()||'愿你平安喜乐')}
+$('wish').onclick=()=>{
+ if($('pop').open)return
+ if(!isMaker)return playStar()
+ $('words').value=savedStar.value
+ box('星光许愿',isMaker?starHint():'写下此刻的心愿，只在本页点亮。','wish')
+ $('words').placeholder='愿你平安喜乐'
+ $('words').focus()
+}
+$('help').onclick=()=>box('用手点亮圣诞树','点树身散开，再点星云聚拢。拖动旋转，点拍立得放大，点礼盒收祝福。点树顶星星直接播放，再点重播。制作时点「圣诞星」按钮编辑文字，预保存后再分享。\n开启手势后，张掌散开，移动手掌控制星云，握拳收回。捏合抓照片或礼物，松手放回。竖起食指约一秒播放星光文字。收起预览仍可识别。\n手势需联网加载模型，画面在浏览器处理。')
 $('edit').onclick=()=>$('panel').hidden=false;$('done').onclick=()=>$('panel').hidden=true
 $('clip').onclick=async()=>{try{await navigator.clipboard.writeText($('url').value);$('clip').textContent='已复制'}catch{$('url').select();$('clip').textContent='请长按复制'}}
 function surface(w,h){let a=document.createElement('canvas');a.width=w;a.height=h;return a}
@@ -287,6 +314,95 @@ const lightSprites=['#77dfff','#fff0ce','#ff5b76','#a0beff'].map(col=>{
  ;[[0,'#ffffff'],[.105,'#ffffff'],[.19,col+'f4'],[.32,col+'69'],[.58,col+'1d'],[1,col+'00']].forEach(([a,c])=>r.addColorStop(a,c))
  p.fillStyle=r;p.fillRect(0,0,48,48);return im
 })
+let inscription,strokeIndex
+function lightWish(text){
+ focus=lastFocus=-1;fly=0;spread(false)
+ wishAt=performance.now()
+ inscription={letters:Array.from(text),duration:clamp(Array.from(text).length*620,1800,10500)}
+}
+function layoutWish(a){
+ strokeIndex??=JSON.parse($('wishStrokes')?.textContent||'{}')
+ const n=a.letters.length,top=portrait?Math.max(54,H*.065):H*.18
+ const left=portrait?W*.055:X+S*.115,right=W*(portrait?.945:.914)
+ const width=right-left,height=portrait?Y-S*.59-top:H*.365
+ let size=Math.min(portrait?W*.097:H*.068,64,width/(n<=7?n:1)),cols
+ while(size>6){
+  cols=Math.max(1,Math.floor(width/size+.00001))
+  if(Math.ceil(n/cols)*size*1.16<=height)break
+  size-=.5
+ }
+ const rows=Math.ceil(n/cols),y0=top+Math.max(0,height-rows*size*1.16)*(portrait?.66:.21)
+ const cells=a.letters.map((ch,i)=>{
+  const col=i%cols,row=Math.floor(i/cols),count=Math.min(cols,n-row*cols)
+  const x=left+(width-count*size)/2+col*size,y=y0+row*size*1.16
+  const bytes=atob(strokeIndex[ch]||''),paths=[]
+  for(let k=0;k<bytes.length;){
+   const len=bytes.charCodeAt(k++),points=[]
+   for(let j=0;j<len;j++)points.push([x+size*bytes.charCodeAt(k++)/256,y+size*bytes.charCodeAt(k++)/256])
+   paths.push(points)
+  }
+  return {x,y,ch,paths}
+ })
+ Object.assign(a,{cells,size,W,H})
+}
+function paintWish(now,cy){
+ const a=inscription
+ if(!a)return
+ const elapsed=now-wishAt,fade=clamp((elapsed-760-a.duration-Math.max(3200,a.letters.length*140))/1400)
+ document.querySelector('header').style.visibility=portrait&&fade<1?'hidden':''
+ if(fade===1){inscription=null;return}
+ if(a.W!==W||a.H!==H)layoutWish(a)
+ const {cells,size}=a,progress=clamp((elapsed-760)/a.duration)*cells.length
+ const first=cells[0].paths[0]?.[0]||[cells[0].x,cells[0].y+size/2]
+ const head=[...first],alpha=1-smooth(fade)
+ g.save();g.globalAlpha=alpha;g.lineJoin=g.lineCap='round'
+ g.lineWidth=Math.max(1,size*.044);g.strokeStyle='#e3f6ff';g.shadowColor='#47a3ff';g.shadowBlur=6
+ g.textAlign='center';g.textBaseline='middle';g.font=size*.88+'px serif'
+ for(let i=0;i<progress;i++){
+  const {paths,ch,x,y}=cells[i],k=clamp(progress-i)
+  if(!paths.length){
+   g.save();g.beginPath();g.rect(x,y,size*k,size*1.15);g.clip();g.fillStyle='#fff9e5';g.fillText(ch,x+size/2,y+size*.55,size);g.restore()
+   head[0]=x+size*k;head[1]=y+size*.5;continue
+  }
+  g.beginPath()
+  for(let j=0;j<k*paths.length;j++){
+   const pts=paths[j],u=clamp(k*paths.length-j)*(pts.length-1)
+   g.moveTo(...pts[0]);[head[0],head[1]]=pts[0]
+   for(let l=1;l<=Math.ceil(u);l++){
+    for(let m=0;m<2;m++)head[m]=mix(pts[l-1][m],pts[l][m],clamp(u-l+1))
+    g.lineTo(...head)
+   }
+  }
+  g.stroke()
+ }
+ g.shadowBlur=0
+ const t=elapsed*.001,travel=clamp(elapsed/760)
+ const arc=u=>[mix(X,first[0],u),mix(cy-.51*S,first[1],u)-Math.sin(u*pi)*Math.min(H*.09,first[1]*.7)]
+ if(travel<1)[head[0],head[1]]=arc(travel)
+ const power=1-clamp((elapsed-760-a.duration)/660)
+ if(power>0){
+  g.globalCompositeOperation='lighter'
+  for(let i=0;i<68;i++){
+   let r=(i*.618+t*1.8)%1,[x,y]=travel<1?arc(Math.max(0,travel-.38*r)):head
+   g.globalAlpha=power*(1-r)
+   dot(g,x+cos(i*87)*r*size*.65,y+sin(i*43)*r*size*.68+size*r*r*.6,.5+(1-r)*1.15,i%3?'#ffda84':'#b0e7ff')
+  }
+  g.globalAlpha=power;glow(g,...head,size*.67,'#ffc44ab0')
+  for(let j=0;j<2;j++){
+   g.save();g.translate(...head);g.rotate(j*pi/2+t*.6);g.scale(1,.095);glow(g,0,0,size*.57,'#fff4ceff');g.restore()
+  }
+  dot(g,...head,2.2,'#ffffff')
+ }
+ for(let i=0;i<progress-1;i++){
+  const {x,y}=cells[i]
+  for(let j=0;j<10;j++){
+   g.globalAlpha=alpha*(.5+.49*sin(i+j*34+t*4))
+   dot(g,x+size*(.5+.52*sin(j*74+i)),y+size*(.5+.56*cos(j*36-i+t*.23)),j%4?.65:1.1,'#fff4c8')
+  }
+ }
+ g.restore()
+}
+
 function draw(now){
  const dt=Math.min(.18,(now-last)/1000),t=now/1000;last=now
  if(!drag&&now-handAt>350&&now>2400)angle+=dt*.056
@@ -469,6 +585,7 @@ function draw(now){
   g.fillStyle='rgba(0,5,20,'+k*.22+')';g.fillRect(0,0,W,H)
   print(lastFocus,mix(x,clamp(held?.x??W/2,d*.59,W-d*.59),k),mix(y,clamp(held?.y??H/2,d*.59,H-d*.76),k),mix(Math.max(18,S*(portrait?(lastFocus===4?.076:.067):((frameGuide[lastFocus]?.[2]||22)/428))*(1+.08*sin(angle+lastFocus))),d,k),k)
  }
+ paintWish(now,cy)
  requestAnimationFrame(draw)
 }
 requestAnimationFrame(draw)
@@ -481,6 +598,8 @@ function nearest(x,y,points){
  return {index,dist}
 }
 function tap(x,y,grab=false){
+ const dx=(x-X)/S,dy=(y-Y)/S-offset
+ if(!grab&&Math.hypot(dx,dy+.51)<Math.max(25/S,.07)){playStar();return}
  if(focus>=0&&!grab){focus=-1;return}
  if(!grab&&Math.hypot(x-X,y-Y-offset*S)<Math.max(26,S*.078)){
   spread(!open);startTreeMusic();return
@@ -488,8 +607,6 @@ function tap(x,y,grab=false){
  const card=nearest(x,y,hits),gift=nearest(x,y,gifts)
  if(gift.dist<Math.max(23,S*.055)&&gift.dist<card.dist){unwrapped=gift.index;unwrappedAt=performance.now();say('🎁 '+$('gift').value);return}
  if(hits.length&&(card.dist<Math.max(portrait?19:15,S*.04)||grab)){focus=card.index;return}
- const dx=(x-X)/S,dy=(y-Y)/S-offset
- if(Math.hypot(dx,dy+.51)<Math.max(25/S,.07)){$('wish').click();return}
  const onTree=dy>=-.47&&dy<=.5&&Math.abs(dx)<=.055+.31*(dy+.49)
  const onCloud=(dx/.86)**2+((dy+.03)/.69)**2<=1
  if(!grab&&(onTree||(open||phase>.12)&&onCloud)){
@@ -672,7 +789,7 @@ function gesture(p){
  if(p.pose==='pinch'){if(!pin)tap(x,y,true);pin=true;held={x,y}}
  if(p.pose==='open'){spread(true);if(previous?.pose==='open'){angle+=(p.x-previous.x)*4.9;targetY=clamp(targetY+(p.y-previous.y)*.65,-.105,.105)}}
  if(p.pose==='fist'){focus=-1;targetY=0;spread(false)}
- if(p.pose==='point'&&previous?.pose!=='point')$('wish').click()
+ if(p.pose==='point'&&previous?.pose!=='point')playStar()
  previous=p
 }
 enable($,gesture,say)

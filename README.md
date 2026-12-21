@@ -18,13 +18,15 @@ https://github.com/AjieTech6/ajie-christmas
 
 ## 玩法
 
-点击树身散开、再点聚拢，拖动旋转，点照片放大，点礼盒拆礼物，点树顶星星许愿。开启手势后张掌散开、握拳聚拢、捏合抓照片。手势识别需要摄像头权限和联网加载 MediaPipe，不能使用摄像头时可直接点按。
+点击树身散开、再点聚拢，拖动旋转，点照片放大，点礼盒拆礼物，点树顶星星直接播放星尘文字。开启手势后张掌散开、握拳聚拢、捏合抓照片。手势识别需要摄像头权限和联网加载 MediaPipe，不能使用摄像头时可直接点按。
 
 四首曲目为《极光初雪》《冬夜来信》《星夜圣诞》《平安夜》。
 
 ## 分享与隐私
 
-每份礼物最多 12 张照片，加上选中的一首音乐和设置，加密后合计不超过 12 MiB。祝福语、礼盒文字、灯色、雪量、雪花大小及照片显示开关一起保存。摄像头画面和私人许愿内容不上传。
+每份礼物最多 12 张照片，加上选中的一首音乐和设置，加密后合计不超过 12 MiB。祝福语、礼盒文字、灯色、雪量、雪花大小及照片显示开关一起保存。摄像头画面和只预览的文字不上传。
+
+在制作页点「圣诞星」编辑文字，点「点亮星星」只预览，点「预保存」才把这句话放入下一份加密礼物。可再次编辑并预保存，修改后要重新分享。点树顶星星直接播放，再点重播。收件人点树顶或「圣诞星」都不会弹出输入框。没有预保存时显示「愿你平安喜乐」。
 
 分享时浏览器先加密，服务器保存密文。链接中 #gift= 后的部分含解密信息，请完整复制，仅发给信任的人。持链接者可以查看和保存内容。每份礼物从生成起独立计时，满 30 天服务端拒绝读取，KV 按过期时间清理。到期无法收回对方已保存的副本。制作页本身长期使用。
 
@@ -45,3 +47,5 @@ python ajie-christmas/scripts/create.py private-preview
 视觉参考大卫·戴的 [星夜圣诞](https://github.com/wdaaaa/nocturne-de-noel)，本项目使用独立实现的 Canvas 场景。原创代码与说明按 [MIT](LICENSE) 发布。第三方录音、模型和 [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) 不在此授权内。公开再发布前请确认素材使用权。仓库不包含原参考项目源码、录音或临时真人照片。
 
 贺卡二维码在浏览器内生成，使用 Kazuhiko Arase 的 [QR Code Generator](https://github.com/kazuhikoarase/qrcode-generator)（MIT）。
+
+星尘文字使用 [Hanzi Writer Data](https://github.com/chanind/hanzi-writer-data) 2.0.1 的笔画中线数据，来自 Make Me a Hanzi 和文鼎科技。量化后的数据按 [Arphic Public License](ajie-christmas/assets/strokes/ARPHICPL.TXT) 单独授权。

@@ -2398,6 +2398,7 @@ const jpeg=c=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Erro
 const error=message=>{throw new Error(message)}
 async function collect({pictures,music,track}){
  const settings=Object.fromEntries(keys.map(k=>[k,$(k).value]))
+ if($('starMessage').value)settings.starMessage=$('starMessage').value
  settings.snowSize=$('snowSize').value
  settings.frames=$('frameToggle').checked
  const media=await Promise.all(pictures.map(jpeg))
@@ -2465,6 +2466,8 @@ async function readGift(raw){
   c.getContext('2d').drawImage(img,0,0);img.close?.();pictures.push(c)
  }
  for(const k of keys)$(k).value=String(settings[k]).slice(0,$(k).maxLength>0?$(k).maxLength:10)
+ const field=$('starMessage')
+ field.value=typeof settings.starMessage==='string'&&settings.starMessage.trim()?settings.starMessage.trim().slice(0,54):''
  $('snowSize').value=String(settings.snowSize??14)
  $('frameToggle').checked=settings.frames!==false
  $('txt').oninput()
@@ -2492,7 +2495,8 @@ async function savePage(state){
   if(!html.includes(tag))error('模板版本不匹配，请下载最新制作页。')
   return html.replace(tag,()=>tag+data)
  }
- const html=insert('present',await base64(raw),insert('blueprint',source,template))
+ const data=$('wishStrokes')?.outerHTML||''
+ const html=insert('present',await base64(raw),insert('blueprint',source,template.replace('</'+'html>',()=>data+'</'+'html>')))
  const file=new Blob([html],{type:'text/html;charset=utf-8'})
  if(file.size>48*1024*1024)error('成品过大，请减少照片或缩短音乐。')
  const a=document.createElement('a')
@@ -2582,3 +2586,4 @@ export function setupShare({box,snapshot,restore}){
   $('ok').textContent='查看示例树'
  }).finally(()=>{busy=false;$('ok').disabled=false})
 }
+

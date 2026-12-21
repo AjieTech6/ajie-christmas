@@ -73,6 +73,17 @@ def build(out, pages=False):
     if tag not in clean:
         raise ValueError('缺少成品模板入口')
     html = html.replace(tag, tag+b64encode(clean.encode('utf8')).decode('ascii'))
+    # Keep the dictionary out of the base64 blueprint. No remote queries for wishes.
+    directory = src / 'strokes'
+    paths = {}
+    for part in sorted(directory.glob('*.json')):
+        paths.update(json.loads(part.read_text('utf8')))
+    if len(paths) < 9000:
+        raise ValueError('Incomplete stroke dictionary')
+    notice = (directory/'ARPHICPL.TXT').read_text('utf8')
+    paths['_license'] = notice
+    dictionary = json.dumps(paths,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
+    html = html.replace(tag, '<script id="wishStrokes" type="application/json">'+dictionary+'</script>'+tag)
     html = html.replace('id="library"'+attrs+'>[]</script>', 'id="library"'+attrs+'>'+library(src)+'</script>')
     out.mkdir(parents=True,exist_ok=False)
     (out/'index.html').write_bytes((html.rstrip()+'\n').encode('utf8'))
@@ -90,3 +101,4 @@ if __name__=='__main__':
     parser.add_argument('--pages',action='store_true',help='为自有 Cloudflare Pages 和 KV 构建同域版本')
     args=parser.parse_args()
     build(args.out,args.pages)
+
