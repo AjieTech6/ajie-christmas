@@ -506,17 +506,41 @@ c.onpointerup=e=>{if(drag&&!drag[3]&&Math.hypot(e.clientX-drag[0],e.clientY-drag
 c.onpointercancel=()=>drag=null
 function clear(){focus=lastFocus=-1;fly=0;if(photos!==samples)photos.forEach(p=>p.close?.());photos=samples}
 $('reset').onclick=clear
-$('files').onchange=async e=>{
- const items=[...e.target.files].slice(0,12);e.target.value=''
- if(!items.length||readingPhotos)return
- readingPhotos=true;$('saveTree').disabled=$('share').disabled=true
- const result=[]
- for(const file of items)try{
-  const img=await decodePhoto(file),size=Math.min(img.width,img.height)
-  const thumb=surface(768,768);thumb.getContext('2d').drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,768,768);img.close?.();result.push(thumb)
- }catch{}
- readingPhotos=false;$('saveTree').disabled=$('share').disabled=false
- if(result.length){clear();photos=result;say('已放入 '+result.length+' 张照片')}else say('无法读取，请选择 JPG 或 PNG')
+const pendingPhotos=[]
+$('files').onchange=e=>{
+ const items=[...e.target.files];e.target.value=''
+ if(!items.length)return
+ pendingPhotos.push(...items)
+ if(!readingPhotos)appendPhotos()
+}
+async function appendPhotos(){
+ readingPhotos=true
+ const controls=[$('saveTree'),$('share'),$('reset')]
+ controls.forEach(el=>el.disabled=true)
+ let added=0,failed=0
+ try{
+  while(pendingPhotos.length&&(photos===samples||photos.length<12)){
+   const file=pendingPhotos.shift()
+   let img
+   try{
+    img=await decodePhoto(file)
+    const size=Math.min(img.width,img.height),thumb=surface(768,768)
+    thumb.getContext('2d').drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,768,768)
+    if(photos===samples)photos=[]
+    photos.push(thumb)
+    focus=lastFocus=-1;fly=0;added++
+   }catch{failed++}finally{img?.close?.()}
+  }
+  const count=photos===samples?0:photos.length
+  let message=added?'已添加 '+added+' 张，共 '+count+'/12 张':''
+  if(failed)message+=(message?'。':'')+failed+' 张无法读取，请换用 JPG 或 PNG'
+  if(pendingPhotos.length)message+=(message?'。':'')+'最多 12 张，未添加 '+pendingPhotos.length+' 张'
+  say(message)
+ }finally{
+  pendingPhotos.length=0
+  readingPhotos=false
+  controls.forEach(el=>el.disabled=false)
+ }
 }
 {
 // 本机曲库随私用预览生成。公共模板只含曲目名称和自编八音盒。
