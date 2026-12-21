@@ -77,7 +77,10 @@ def build(out, pages=False):
     out.mkdir(parents=True,exist_ok=False)
     (out/'index.html').write_bytes((html.rstrip()+'\n').encode('utf8'))
     if pages:
-        for name in ('_worker.js','_headers','_routes.json'):
+        meta='<title>你收到了一份专属圣诞礼物</title><meta name="description" content="有人为你准备了一棵会发光的圣诞树，轻触信封，听听这份祝福。"><meta property="og:title" content="你收到了一份专属圣诞礼物"><meta property="og:description" content="有人为你准备了一棵会发光的圣诞树，轻触信封，听听这份祝福。"><meta property="og:type" content="website"><meta property="og:image" content="https://ajietech6-noel.pages.dev/noel.jpg"><meta name="twitter:card" content="summary_large_image">'
+        gift=re.sub('<title>.*?</title>',meta,html,count=1)
+        (out/'gift.html').write_bytes((gift.rstrip()+'\n').encode('utf8'))
+        for name in ('_worker.js','_headers','_routes.json','noel.jpg'):
             shutil.copyfile(src.parent/'server'/name,out/name)
     print(out/'index.html')
 

@@ -2,7 +2,12 @@
 
 [打开四曲圣诞树](https://ajietech6-noel.pages.dev/) · [下载 Skill](https://github.com/AjieTech6/ajie-christmas/archive/refs/heads/main.zip) · [查看技能规则](ajie-christmas/SKILL.md)
 
-在「装扮」中添加照片、选曲或添加本机音乐、填写祝福。点「完成」再点「分享」，复制完整链接发给朋友。收件人打开后点右上角音符播放音乐。更换内容后重新分享，旧链接保留生成时的内容。
+在「装扮」中添加照片、选择音乐、填写祝福，点「完成」再点「分享」。一次生成同一份礼物的两种分享方式。
+
+- **复制链接**。朋友打开后轻触火漆印章拆信，音乐随信封开启。若没有声音，点右上角音符。微信内转发可预览通用圣诞树封面和标题，具体显示取决于客户端。
+- **保存圣诞贺卡**。保存带树景、最多三张照片、祝福和二维码的海报。微信里可长按保存，收件人长按识别二维码或扫码拆信。
+
+链接和二维码都可打开这份礼物，有效期为 30 天。贺卡图片上的照片与文字不会随链接到期消失，请只发给信任的人。修改后重新分享，旧链接保留生成时的内容。
 
 ## 豆包工作提示词
 
@@ -38,3 +43,5 @@ python ajie-christmas/scripts/create.py private-preview
 ## 来源和许可
 
 视觉参考大卫·戴的 [星夜圣诞](https://github.com/wdaaaa/nocturne-de-noel)，本项目使用独立实现的 Canvas 场景。原创代码与说明按 [MIT](LICENSE) 发布。第三方录音、模型和 [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) 不在此授权内。公开再发布前请确认素材使用权。仓库不包含原参考项目源码、录音或临时真人照片。
+
+贺卡二维码在浏览器内生成，使用 Kazuhiko Arase 的 [QR Code Generator](https://github.com/kazuhikoarase/qrcode-generator)（MIT）。
